@@ -75,7 +75,7 @@
 | [DeltaNet](https://arxiv.org/abs/2406.06484v6)<br>2406.06484v6 · 2025-01-15 <a name="ax2406-06484"></a>· [总表](../../papers/README.md#ax2406-06484) | 图 3–4、表 3 | 将 delta 更新沿序列并行化。MQAR 对照中的短卷积配置要单列。 |
 | [Short-Long Convolutions](https://proceedings.mlr.press/v235/liu24ak.html)<br>PMLR 235 · liu24ak <a name="liu24ak"></a>· [总表](../../papers/README.md#liu24ak) | 图 3、§4 | 短卷积与长卷积作为线性注意力的补充。不同模态结果分开解释。 |
 | [Gated DeltaNet](https://arxiv.org/abs/2412.06464v3)<br>2412.06464v3 · 2025-03-06 <a name="ax2412-06464"></a>· [总表](../../papers/README.md#ax2412-06464) | 表 1–3 | 把遗忘与按键纠正结合。干扰类型不同时，相对优势会变化。 |
-| [Complex KDA](https://arxiv.org/abs/2609.24797v1)<br>2609.24797v1 · 2026-09-21 <a name="ax2609-24797"></a>· [总表](../../papers/README.md#ax2609-24797) | 表 1–2 | 分析复值状态的表达能力和 1.3B 语言建模结果。部分基线数值取自其他研究。 |
+| [Complex KDA](https://arxiv.org/abs/2609.24797v1)<br>2609.24797v1 · 2026-09-21 <a name="ax2609-24797"></a>· [总表](../../papers/README.md#ax2609-24797) | 表 1–2 | 分析扩展通道门与纠错系数范围后如何表示二维旋转，另测 1.3B 语言建模。部分基线数值取自其他研究。 |
 | [Eliciting the Recall Capacity of Linear Attention](https://arxiv.org/abs/2611.32969v1)<br>2611.32969v1 · 2026-11-24 <a name="ax2611-32969"></a>· [总表](../../papers/README.md#ax2611-32969) | 表 1、图 9–10 | 控制训练信号、提示和教师强制，区分可学习性、记忆和读出难度。 |
 | [Linear Attention Has Superlinear Capacity](https://arxiv.org/abs/2612.03155v1)<br>2612.03155v1 · 2026-12-02 <a name="ax2612-03155"></a>· [总表](../../papers/README.md#ax2612-03155) | §2、表 2 | 在可设计的表示下区分重建与辨识容量，属于理论构造。 |
 

@@ -2,7 +2,7 @@
 
 [专题首页](README.md) · [发展史](history.md) · **架构谱系** · [2026 年主会](venues-2026.md) · [论文索引](papers.md)
 
-**资料截至 2026 年 11 月 22 日。** 以序列建模和大语言模型为主，追溯可微对齐、快权重记忆，并纳入视觉、语音、图、多模态中改变了注意力计算方式的代表作。年份优先取可核对的公开稿，可能早于会议年份。近期预印本单列其机制，实验结论只归于原文测试条件。
+**资料截至 2026 年 11 月 22 日，2026 年 12 月 15 日复核记忆更新路线。** 以序列建模和大语言模型为主，追溯可微对齐、快权重记忆，并纳入视觉、语音、图、多模态中改变了注意力计算方式的代表作。年份优先取可核对的公开稿，可能早于会议年份。近期预印本单列其机制，实验结论只归于原文测试条件。
 
 **箭头怎么读**　**A → B** 表示 B 明确扩展、采用或具体实现了 A 所指的机制，文字会指明关系。**A ⇢ B** 表示沿同一问题对照两种设计，年代或思想相邻即可。**A ∥ B** 表示并列分支。**A + B → C** 表示 C 组合了二者。箭头上的前后顺序不表示性能排名。
 
@@ -168,7 +168,9 @@ $b_t$ 控制从哪些 key 通道估计要擦除的旧读数，$w_t$ 控制各 va
 
 ### 13　决定旧状态应保留多久
 
-**加法记忆 ⇢ RetNet（2023，多尺度固定衰减）∥ GLA（2023，输入相关逐维衰减）⇢ 遗忘门 + delta 写入 → Gated DeltaNet（2024）**
+**加法记忆 ⇢ RetNet（2023，多尺度固定衰减）∥ GLA（2023，输入相关逐维衰减）**
+
+**Mamba-2 式整头衰减（2024）+ DeltaNet 按键纠错（2021）→ Gated DeltaNet（2024）→ KDA（2025）**
 
 RetNet 以不同头的固定衰减率建立多个时间尺度，并给出并行、递推、分块递推三种形式。GLA 让输入决定旧矩阵各分量保留多少，新信息仍按外积累加。GDN 的主设计把类似 Mamba-2 的标量遗忘门与 DeltaNet 的定向擦写相结合。这里的 GLA、GDN、KDA 需要看两项正交选择，即衰减门的粒度及写入时是否扣除旧预测。[RetNet](https://arxiv.org/abs/2307.08621) · [GLA](https://arxiv.org/abs/2312.06635) · [Gated DeltaNet](https://arxiv.org/abs/2412.06464)
 
@@ -179,6 +181,8 @@ RetNet 以不同头的固定衰减率建立多个时间尺度，并给出并行�
 **DeltaNet → DeltaProduct（2025）　｜　GLA / Gated DeltaNet → Mixture-of-Memories（2025）　｜　Gated Slot Attention（2024）+ Gated Delta Rule-2 → Gated Slot Attention-2（2026，预印本）**
 
 DeltaProduct 允许同一个 token 连续执行多次广义 Householder 更新，提高单步状态转移的表达能力。MoM 把不同 token 路由到不同矩阵，改变状态数量与干扰范围。GSA 将 key 到槽位、槽位到 value 的两段记忆以 softmax 连接。GSA2 在 key 侧用 Gated Oja Rule-2 修正槽位寻址，在 value 侧用 Gated Delta Rule-2 修改关联的内容。这里的 slot 指序列记忆的潜在槽。[DeltaProduct](https://arxiv.org/abs/2502.10297) · [MoM](https://arxiv.org/abs/2502.13685) · [GSA](https://arxiv.org/abs/2409.07146) · [GSA2](https://arxiv.org/abs/2610.02816)
+
+**KDA 的两条后续路线各自改了什么？** Gated DeltaNet-2 把擦除与写入分别交给两个向量门。Complex KDA 则将通道门的范围扩展到 $[-1,1]$，将纠错系数的范围扩展到 $[0,2]$。通道门提供一次反射，与一次 delta 变换组合即可表示二维旋转。前者研究如何独立控制旧值与新值，后者研究一个时间步能表示哪些变换。[GDN-2](https://arxiv.org/abs/2605.22791) · [Complex KDA](https://arxiv.org/abs/2609.24797)
 
 **槽位与相对时间也可用作地址。** 有限记忆控制 ABC（2021）→ GSA（2024），后者引入输入相关的遗忘。另一支 CyFA（2026 年 9 月，预印本）用学习到的时钟同步移动 key 和 value 的相对时间槽，再把新关联写到年龄为零的槽。MoM 按内容分散写入，CyFA 给同一关联增加了相对年龄的组织方式。[ABC](https://arxiv.org/abs/2110.02488) · [GSA](https://arxiv.org/abs/2409.07146) · [CyFA](https://arxiv.org/abs/2609.36259)
 
