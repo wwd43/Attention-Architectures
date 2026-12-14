@@ -373,19 +373,39 @@ GSA 在有限槽位间分配记忆，Differential Transformer 允许两张权重
 
 ### 2025 年 · 让模型学习选择和遗忘（19 篇）
 
+[1–2 月](#selection-2025) · [3–6 月](#gates-2025) · [7–12 月](#hybrids-2025) · [2026 年](#y2026)
+
+**从 2025 年追到 2026 年**
+
+| 问题 | 2025 年的做法 | 2026 年继续追问什么？ |
+| --- | --- | --- |
+| 怎样找到散在长文中的证据？ | [NSA](#ax2502-11089) 以压缩分数选块，[MoBA](#ax2502-13189) 用块均值路由，[DSA](#ax2512-02556) 逐词选取。 | [IndexCache](#ax2603-12201) 能少算几次索引？[Lost in a Few Heads](#ax2611-21917) 定位谁漏掉了关键词，[CVSA](#neurips2026-155083) 研究怎样当场补算。 |
+| 怎样改写旧记录并保留远端细节？ | [KDA](#ax2510-26692) 控制每个通道遗忘多快，[Log-Linear](#ax2506-04761) 按时间尺度组织记忆。 | [GDN-2](#ax2605-22791) 分开控制擦除和写入，[双侧分层](#ax2611-18974) 让开头与近邻都保有细节。两者分别改变写入规则和记忆布局。 |
+| 哪些信息需要逐词保存？ | [混合比例实验](#ax2507-06457) 比较保留多少全局层，[Kimi Linear](#ax2510-26692) 让全局层定期读回原词。 | [GLM-5](#ax2602-15763) 比较层位，[NAtS-L](#icml2026-62207) 细化到单个词元。[缓存交换](#ax2609-33093) 和[查询干预](#ax2611-01909) 检查各类层在检索中分担哪一步。 |
+| 标称长度有多少真正用得上？ | [NoLiMa](#ax2502-05167) 去掉字面匹配捷径，要求根据隐含关联找证据。 | [LongBench Pro](#ax2601-02872) 区分局部查找与全文综合。[Eliciting Recall](#ax2611-32969) 检查训练信号，[远端收益实验](#ax2612-13325) 量化找回原文对预测的帮助。 |
+| 筛选本身花多少时间？ | [FlexPrefill](#ax2502-20766) 让预算随输入变化，[XAttention](#ax2503-16428) 用抽样降低估分成本。 | [DTS](#ax2611-25938) 怎样选代表点？[RouteRelay](#ax2609-07306) 怎样判断哪些查询行值得重算？[MSA2](#ax2612-07395) 还要把多少筛选和搬运提前执行？ |
+
+M、B、T 分别表示百万、十亿、万亿。48B-A3B 表示模型共有 480 亿参数，每个词元激活约 30 亿。实验数字由论文作者报告。比较速度时要看测量的是筛选、注意力算子、整步解码还是完整请求。
+
+<a name="selection-2025"></a>
+
 #### 1–2 月 · 先选块还是先压缩？
 
 2024 年的 MInference 给已有模型的预填充挑选稀疏区域。2025 年的 NSA 与 MoBA 把选择放进可训练的架构。假设一页文档只有一个词直接决定答案。MoBA 用块平均键决定是否打开这一页，NSA 还会把压缩摘要交给主模型读取。块代表越粗，选块越便宜，关键单词也越容易被周围内容稀释。NoLiMa 更进一步，让问题与原文尽量少用相同词语，检验语义线索能否引导检索。
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2025-01 | [Tensor Product Attention / TPA](papers/README.md#ax2501-06425)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/119152) | 把每个 token 的多头查询、键和值分解成少数几对随输入变化的因子，分别描述头之间和通道之间的结构。解码时缓存键值因子，所需空间随分解秩调整，保留了不同头产生不同表示的能力。 |
-| 2025-02 | [NoLiMa](papers/README.md#ax2502-05167)<br>[ICML 2025](https://proceedings.mlr.press/v267/modarressi25a.html) | 问题和证据如果共享一个罕见词，模型可以靠字面匹配找到答案。NoLiMa 刻意减少这种重合，要求模型先推断隐含关联再定位证据，暴露了部分模型在长距离语义检索上的性能下降。 |
-| 2025-02 | [DeltaProduct](papers/README.md#ax2502-10297)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/117900) | 让一个 token 连续执行多次广义 Householder 变换，扩大单步状态转移能表示的操作范围。通过改变每步变换次数，检验模型处理旋转、置换等状态跟踪任务的能力及额外成本。 |
-| 2025-02 | [Native Sparse Attention / NSA](papers/README.md#ax2502-11089)<br>[arXiv 2502.11089](https://arxiv.org/abs/2502.11089) | 把历史分成三个并行读取分支。压缩分支概览远处内容并提供选块线索，选择分支精读入选块的原始 token，滑窗分支保留近邻。三路联合训练，使模型从训练时就适应稀疏访问。 |
-| 2025-02 | <a name="ax2502-13189"></a>[MoBA](papers/README.md#ax2502-13189)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/117997) | 对历史等长分块，以每块键的均值作为代表，当前查询挑选少量高分块并保留所在块的因果前缀。路由直接使用已有的查询和键，块大小决定一次选择能带回多少邻近内容。 |
-| 2025-02 | <a name="ax2502-13685"></a>[Mixture-of-Memories / MoM](papers/README.md#ax2502-13685)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10011646) | 路由器按内容把 token 分配给多份独立的递推记忆，只更新选中的矩阵，另设共享记忆接收整条序列。分开写入能减少无关关联相互覆盖，同时增加需要常驻的状态总量。 |
-| 2025-02 | [FlexPrefill](papers/README.md#ax2502-20766)<br>[ICLR 2025](https://iclr.cc/virtual/2025/poster/29811) | 预填充长提示时，先估计当前输入下各头的注意力分布，再决定采用何种稀疏模式、保留多少块。相同长度的两段文本可以得到不同预算，注意力分散的头有机会读取更多位置。 |
+| 2025-01 | [Tensor Product Attention / TPA](papers/README.md#ax2501-06425)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/119152) | TPA 把每个词元的多头 Q、K、V 写成若干个外积之和。每一项有一个描述各个头的向量和一个描述通道的向量，两者都由当前输入生成。解码时只缓存 K、V 的因子。<br>以一个有 H 个头、每头 d 维的键为例，秩为 r 时需存 r(H+d) 个数，完整键需 Hd 个。作者在兼容 RoPE 的 T6 模型上与 MHA、MQA、GQA 和 MLA 比较困惑度与下游成绩。 |
+| 2025-02 | <a name="ax2502-05167"></a>[NoLiMa](papers/README.md#ax2502-05167)<br>[ICML 2025](https://proceedings.mlr.press/v267/modarressi25a.html) | 传统“大海捞针”常在问题和原文里重复同一罕见词。NoLiMa 减少这种字面重合，要求模型先推断隐含关联，再从大量干扰段落中找出证据。作者用各模型自己的短文本成绩作为基线。<br>上下文增至 32K 时，13 个模型中有 11 个的成绩跌至各自基线的一半以下。GPT-4o 从 99.3% 降至 69.7%，说明即使短文中能解出关联，拉长文本仍会增加定位难度。 |
+| 2025-02 | [DeltaProduct](papers/README.md#ax2502-10297)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/117900) | DeltaNet 对一个词元做一次定向修订，DeltaProduct 允许同一词元连续做多次广义 Householder 变换。若做 h 次，单步转移可写成对角矩阵加秩至多为 h 的修正项。<br>作者在有限精度下分析能跟踪的状态变换，并在状态跟踪、长度外推和语言建模上对比 DeltaNet。增加 h 能在一步里组合更多方向的变化，也增加每个词元的更新量。 |
+| 2025-02 | <a name="ax2502-11089"></a>[Native Sparse Attention / NSA](papers/README.md#ax2502-11089)<br>[arXiv 2502.11089](https://arxiv.org/abs/2502.11089) | NSA 同时读三路历史。压缩分支汇总远文并提供选块分数，选择分支取回入选块的原始词元，滑窗分支保留近邻。共享 KV 的查询头共同选块，减少各头各自取数造成的重复访存。<br>作者用 260B 个词元训练了 27B 参数的模型。一组配置选 16 个块，每块 64 个词元，另设 512 词元窗口。精读分支的预算固定，压缩分支仍需遍历随历史增长的摘要。 |
+| 2025-02 | <a name="ax2502-13189"></a>[MoBA](papers/README.md#ax2502-13189)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/117997) | MoBA 把历史切成等长块，查询与每块的平均键做内积，选出得分最高的若干块。模型精读这些块以及当前块内的可见前缀，路由直接使用已有的 Q、K。<br>作者固定 75% 稀疏度改变块大小，又在 1.5B 模型、30B 训练词元上比较全程稠密、全程稀疏和最后 10% 切回稠密。按位置看损失，能发现长序列尾部被全局均值掩盖的退化。 |
+| 2025-02 | <a name="ax2502-13685"></a>[Mixture-of-Memories / MoM](papers/README.md#ax2502-13685)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10011646) | 多条关联写进同一矩阵时，后写的内容可能覆盖旧记录。MoM 为 GLA 或 Gated DeltaNet 配置多份独立记忆，按内容路由词元，让共享记忆接收整条序列。<br>默认有四份可路由状态，每步更新其中两份和一份共享状态。作者改变记忆数、共享分支和路由负载来评估召回。算每步写入量要计三份，算常驻状态空间要计五份。 |
+| 2025-02 | <a name="ax2502-20766"></a>[FlexPrefill](papers/README.md#ax2502-20766)<br>[ICLR 2025](https://iclr.cc/virtual/2025/poster/29811) | 已有模型读入长提示、执行预填充时，FlexPrefill 先根据当前输入逐头判断，哪些头可以沿用预设的列与斜线模式，哪些头需要按查询单独选块。<br>再按估计权重从高到低累加，达到设定的覆盖阈值才停止。相同长度、相同阈值下，权重分散的头会读更多位置。预算随提示内容变化，实际速度还受模式判别和生成索引的开销影响。 |
+
+**选块为什么会漏掉唯一的订单号？** 假设用均值路由，每块有 64 个词元。甲块里只有订单号与查询的点积为 32，其余均为 0，块均分为 0.5。乙块每个词的点积都是 0.6。只选一块时，乙块胜出，甲块里分数最高的订单号失去被精读的机会。这个算例只演示均值的影响。实际模型里，哪些头容易漏选、补救后其他任务会怎样，可以对照[逐头修复实验](#ax2611-21917)。
+
+<a name="gates-2025"></a>
 
 #### 3–6 月 · 同样叫门控，门放在哪里？
 
@@ -393,13 +413,15 @@ FoX 在归一化前削弱部分历史位置的分数，Gated Attention 控制读
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2025-03 | [Forgetting Transformer / FoX](papers/README.md#ax2503-02130)<br>[ICLR 2025](https://iclr.cc/virtual/2025/poster/28268) | 将输入相关的遗忘门引入 softmax 注意力。历史位置到当前查询之间经过的门值共同调节该位置的未归一化权重，模型可以根据中途出现的内容改变远处信息的影响范围。 |
-| 2025-03 | [Linear-MoE](papers/README.md#ax2503-05447)<br>[arXiv 2503.05447](https://arxiv.org/abs/2503.05447) | 在统一训练框架里组合线性序列层、全注意力层和前馈专家，比较多种线性算子及混合方式。前两类层决定怎样读取历史，专家路由决定当前 token 使用哪些前馈参数，两者可以分别调整。 |
-| 2025-03 | [RWKV-7](papers/README.md#ax2503-14456)<br>[arXiv 2503.14456](https://arxiv.org/abs/2503.14456) | 用带向量门的广义 delta 规则改写矩阵记忆，让衰减、移除旧关联和写入新内容可以沿不同方向进行。论文结合状态跟踪任务与语言建模，研究这种单步更新能表示哪些序列变换。 |
-| 2025-03 | [XAttention](papers/README.md#ax2503-16428)<br>[ICML 2025](https://proceedings.mlr.press/v267/xu25ag.html) | 从打分矩阵的局部反对角线上抽样，用样本的累计分数估计整个块的重要性。采样覆盖块内不同的查询行和键列，筛选后才计算完整入选块，降低长提示预填充的筛选开销。 |
-| 2025-04 | [Multi-Token Attention](papers/README.md#ax2504-00927)<br>[arXiv 2504.00927](https://arxiv.org/abs/2504.00927) | 在查询、键和头等维度引入卷积，让相邻词对共同决定当前位置的匹配权重。当单个词在多处重复时，周围几个词组成的短语可以帮助模型分辨真正相关的片段。 |
-| 2025-05 | <a name="ax2505-06708"></a>[Gated Attention](papers/README.md#ax2505-06708)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/120216) | 系统改变门的位置、粒度和激活函数，发现给各头的缩放点积注意力输出加查询相关的 sigmoid 门效果较好。作者进一步观察训练稳定性、极端激活以及开头位置持续吸收高权重的现象。 |
-| 2025-06 | <a name="ax2506-04761"></a>[Log-Linear Attention](papers/README.md#ax2506-04761)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10007581) | 把历史按时间尺度分层，近处片段单独保留，较老片段逐级合并。状态数量随序列长度对数增长，用额外记忆换取更细的远近区分，并给出 Mamba-2 和 Gated DeltaNet 上的并行实现。 |
+| 2025-03 | [Forgetting Transformer / FoX](papers/README.md#ax2503-02130)<br>[ICLR 2025](https://iclr.cc/virtual/2025/poster/28268) | FoX 把输入相关的遗忘门引入 softmax 注意力。一个旧词元的未归一化权重乘以途中各门的乘积，等价于在打分上加一串对数门值。因此即使距离相同，跨过不同内容的两条连接也可受到不同程度的衰减。<br>这一形式兼容 FlashAttention，可省去显式位置编码。作者在长文任务和“大海捞针”上与 Transformer、Mamba-2、HGRN2 和 DeltaNet 比较远程查找。 |
+| 2025-03 | [Linear-MoE](papers/README.md#ax2503-05447)<br>[arXiv 2503.05447](https://arxiv.org/abs/2503.05447) | Linear-MoE 在同一训练框架中组合线性序列层、全注意力层和前馈专家。序列层决定词元能读到哪些历史，专家路由决定处理该词元时调用哪些前馈参数。<br>作者使用 15B 和 100B 两档训练词元预算，混合配置每四层放一层标准 Transformer-MoE，通常优于纯线性配置。单张 A800 80GB、批量 16 的小模型实验中，Basic LA 的解码优势在 16K 以后更明显。 |
+| 2025-03 | [RWKV-7](papers/README.md#ax2503-14456)<br>[arXiv 2503.14456](https://arxiv.org/abs/2503.14456) | RWKV-7 用广义 delta 规则更新矩阵状态。向量门控制旧状态衰减，上下文决定学习率，移除旧关联和写入新内容可以沿不同方向进行。这样一次更新就能改变状态的方向，同时支持并行训练。<br>论文分别分析形式语言中的状态跟踪能力和真实语料上的语言建模。作者公布了 3.1T 词元的多语语料清单，并训练四个规模从 0.19B 到 2.9B 的模型。 |
+| 2025-03 | <a name="ax2503-16428"></a>[XAttention](papers/README.md#ax2503-16428)<br>[ICML 2025](https://proceedings.mlr.press/v267/xu25ag.html) | 逐块精算分数再选块会耗掉稀疏化节省的时间。XAttention 在每个局部打分矩阵上沿反对角线抽样，让少量样本覆盖不同的查询行和键列，再用累计分数选出需要完整计算的块。<br>论文在语言任务 RULER、LongBench，视频理解 VideoMME 和视频生成 VBench 上检查质量。长度 256K 时，预填充阶段的注意力计算相对 FlashInfer 实现的 FlashAttention 最高加速 13.5 倍。 |
+| 2025-04 | [Multi-Token Attention](papers/README.md#ax2504-00927)<br>[arXiv 2504.00927](https://arxiv.org/abs/2504.00927) | 两处都出现同一个词时，区分它们的线索可能落在相邻词上。Multi-Token Attention 沿查询位置、键位置和注意力头等维度做卷积，让多个相邻词对的匹配信号共同影响一条连接的权重。<br>作者以标准 Transformer 为基线，分别测常规语言建模和从长文中定位相关片段的能力。后者尤其受益，因为一次匹配可以利用短语在两端的上下文。 |
+| 2025-05 | <a name="ax2505-06708"></a>[Gated Attention](papers/README.md#ax2505-06708)<br>[NeurIPS 2025](https://neurips.cc/virtual/2025/poster/120216) | 作者改变门的位置、粒度和激活函数，在缩放点积注意力（SDPA）读完值以后，用查询相关的 sigmoid 门逐元素调节各头输出，并观察训练稳定性、极端激活和首词权重。<br>15A2B MoE 训练 400B 词元后，基线平均困惑度为 6.026。多用约 201M 参数扩充查询头得到 5.953，等量参数用于输出门得到 5.761。这个对照检验了额外参数能解释多少改进（[表 1](https://arxiv.org/pdf/2505.06708v1#page=4)）。 |
+| 2025-06 | <a name="ax2506-04761"></a>[Log-Linear Attention](papers/README.md#ax2506-04761)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10007581) | 固定大小的递推状态把远近信息写在一起。Log-Linear Attention 把最近的片段分开保存，较早的片段逐级合并，查询能从多个时间尺度读取历史。<br>固定特征宽度和块长，采用论文给出的增长规则时，状态数量和单步读取量随长度 n 对数增长，整段计算为 O(n log n)。作者在 Mamba-2 与 Gated DeltaNet 上实现了以矩阵乘为主的并行版本。 |
+
+<a name="hybrids-2025"></a>
 
 #### 7–12 月 · 哪些层还值得逐位置读取？
 
@@ -407,11 +429,11 @@ FoX 在归一化前削弱部分历史位置的分数，Gated Attention 控制读
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2025-07 | [Hybrid Linear Attention](papers/README.md#ax2507-06457)<br>[arXiv 2507.06457](https://arxiv.org/abs/2507.06457) | 训练 72 个模型，比较六种线性机制及不同全注意力占比。纯线性设置下表现领先的方法，混合后排名会改变。增加全注意力层对关联回忆的影响，在所测条件下比对平均语言建模损失更明显。 |
-| 2025-07 · 会 | [Causal Retrieval / GCA](papers/README.md#hu25v)<br>[ICML 2025](https://proceedings.mlr.press/v267/hu25v.html) | 提出 Grouped Cross Attention，将文本切成块，用已读块检索相关的历史块，放进固定窗口辅助后续生成。检索器直接从后续词的预测损失学习，在因果约束下训练怎样调回远处信息。 |
-| 2025-07 · 会 | [结构化矩阵打分](papers/README.md#kuang25a)<br>[ICML 2025](https://proceedings.mlr.press/v267/kuang25a.html) | 用块张量列车（BTT）和多层低秩矩阵（MLR）构造高秩或距离相关的双线性打分。在高维上下文回归和语言建模中，分别检验保留更多输入方向、给近邻分配更多计算会怎样改变学习效果。 |
-| 2025-10 | <a name="ax2510-26692"></a>[Kimi Linear / KDA](papers/README.md#ax2510-26692)<br>[arXiv 2510.26692](https://arxiv.org/abs/2510.26692) | KDA 将每头一个的遗忘系数细化到键的各通道，让同一头内的信息具有不同寿命。Kimi Linear 在主干中每三层 KDA 配一层全局 MLA，让模型周期性地回到逐位置检索。 |
-| 2025-12 | <a name="ax2512-02556"></a>[DeepSeek-V3.2 / DSA](papers/README.md#ax2512-02556)<br>[arXiv 2512.02556](https://arxiv.org/abs/2512.02556) | DSA 用轻量索引器为历史位置打分，主注意力只读取最多 2,048 个入选位置。论文给出稠密预热和稀疏适配流程。索引器本身仍扫描历史，因此整段预填充还含二次增长的计算项。 |
+| 2025-07 | <a name="ax2507-06457"></a>[Hybrid Linear Attention](papers/README.md#ax2507-06457)<br>[arXiv 2507.06457](https://arxiv.org/abs/2507.06457) | 作者训练 72 个模型，在六种线性机制、五种混合比例下考察增加全注意力层的收益。两档实验分别用 340M 参数和 20B 训练词元、1.3B 参数和 100B 训练词元。<br>纯线性模型的排名在混合后会变化。改变层比例时，平均语言建模损失相对平稳，关联回忆却对全注意力层数量更敏感。选配比要同时看整体预测和需要精确找回旧值的位置。 |
+| 2025-07 · 会 | [Causal Retrieval / GCA](papers/README.md#hu25v)<br>[ICML 2025](https://proceedings.mlr.press/v267/hu25v.html) | Grouped Cross Attention 把文本切成块，用已经读完的内容检索更早的历史块，再把检索结果放进固定窗口，辅助预测后续词元。检索器直接从后续词的自回归损失学习，训练时遵守因果顺序。<br>在长度达到训练长度 1,000 倍的 16M 口令查找实验中，准确率接近满分。该任务只需返回一条指定记录，跨多个远端片段综合推理还需要单独评测。 |
+| 2025-07 · 会 | [结构化矩阵打分](papers/README.md#kuang25a)<br>[ICML 2025](https://proceedings.mlr.press/v267/kuang25a.html) | 标准点积在高维输入上可能丢掉有用方向，也很难按距离分配不同计算量。作者用块张量列车（BTT）构造高秩双线性打分，用多层低秩矩阵（MLR）让近邻和远处使用不同计算预算。<br>高维上下文回归实验固定算量考察信息保留。语言建模实验利用局部性，比较 MLR、标准注意力和滑窗方案随计算预算增加时的损失变化。 |
+| 2025-10 | <a name="ax2510-26692"></a>[Kimi Linear / KDA](papers/README.md#ax2510-26692)<br>[arXiv 2510.26692](https://arxiv.org/abs/2510.26692) | KDA 把 Gated DeltaNet 每头一个的遗忘系数细化到键的各通道。一次写入前，部分通道可保留旧信息，另一些通道快速衰减，再沿当前键的方向纠错。分块算法利用对角加低秩的转移结构并行训练。<br>Kimi Linear 主体采用三层 KDA 配一层全局 MLA，周期性回到逐词检索。在 1M 上下文、批量为 1 的测试中，预填充和逐词解码相对全 MLA 分别加速约 2.9 倍、2.2 倍。 |
+| 2025-12 | <a name="ax2512-02556"></a>[DeepSeek-V3.2 / DSA](papers/README.md#ax2512-02556)<br>[arXiv 2512.02556](https://arxiv.org/abs/2512.02556) | DSA 在 MLA 之前加轻量索引器，逐个给历史位置打分，主注意力最多精读 2,048 个位置。训练先冻结主干，让索引器拟合稠密注意力分布，再切换到稀疏读取并继续训练，让主干适应筛选后的输入。<br>固定精读预算后，索引器仍要扫描每个查询的可见前缀，整段预填充保留二次项。2026 年的 IndexCache 从跨层复用入手，减少反复扫描的次数。 |
 
 **保留多少全局层？** Kimi Linear 在 16 层、16 头、同等计算预算下对照了五种配比。下表中困惑度越低越好。[论文表 1](https://arxiv.org/pdf/2510.26692v2#page=8)
 
@@ -420,6 +442,18 @@ FoX 在归一化前削弱部分历史位置的分数，Gated Attention 控制读
 | 验证集困惑度 | 5.77 | 5.66 | **5.65** | 5.70 | 5.82 |
 
 在这组对照里，1∶1 和 3∶1 只差 0.01，判断差异是否稳定还需看多次训练的波动。实际发布的 48B-A3B Instruct 配置共 27 层，20 层 KDA、7 层全注意力，最后一次全局读取位于第 27 层。[配置逐层核对](reviews/causal-attention/models.md)
+
+**同样训练 1.4T 词元，换任务后谁领先？** Kimi Linear 报告对照了全局 MLA、Gated DeltaNet 混合模型（GDN-H）和 Kimi Linear。前两项取自短上下文评测，后三项取自扩展至 128K 后的长文评测。各项分数越高越好。[原文表 3](https://arxiv.org/pdf/2510.26692v2#page=11) · [原文表 5](https://arxiv.org/pdf/2510.26692v2#page=12)
+
+| 架构 | MMLU-Pro | EvalPlus | RULER | RepoQA | LongBench V2 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 全局 MLA | 47.2 | 59.5 | 81.3 | 63.0 | **36.1** |
+| GDN-H 混合 | 47.9 | **63.1** | 80.5 | 63.0 | 32.6 |
+| Kimi Linear | **51.0** | 60.2 | **84.3** | **68.5** | 35.0 |
+
+同样面对代码，EvalPlus 评测生成的程序能否通过测试，RepoQA 要从代码库中找出目标函数。前者由 GDN-H 领先，后者由 Kimi Linear 领先。
+
+**同一模型为何有两种加速比？** 1M 上下文时，图 7 在 8 张 H800 上固定批量为 1，逐词解码相对全 MLA 加速约 2.2 倍。图 1 允许 Kimi Linear 利用省下的缓存增大批量，将总耗时分摊到更多输出词元上，图中标注的解码加速为 6.3 倍。[图 7 的单请求计时](https://arxiv.org/pdf/2510.26692v2#page=13) · [图 1 的批量设置](https://arxiv.org/pdf/2510.26692v2#page=1)
 
 [返回年表](#contents) · [2026 年](#y2026)
 
@@ -433,17 +467,17 @@ FoX 在归一化前削弱部分历史位置的分数，Gated Attention 控制读
 
 #### 1–3 月 · 哪些层值得替换，哪些计算可以复用？
 
-2025 年的 DSA 把主注意力的精读集合限制在少量位置，索引器仍要在每层重复扫描历史。2026 年的 IndexCache 利用相邻层选中位置相似的现象，研究隔几层重新选择一次还能保住关键证据。混合模型也需要选层，GLM-5 报告直接测量了全局层放在不同位置的影响。
+2025 年的 DSA 把主注意力的精读集合限制在少量位置，索引器仍要在每层重复扫描历史。2026 年的 IndexCache 利用相邻层选中位置相似的现象，研究隔几层重新选择一次还能保住关键证据。混合模型也需要选层。GLM-5 报告测量了全局层放在不同位置的影响，后来的 [DASH](#ax2605-20936) 把布局选择写成可微搜索问题。
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2026-01 | [LongBench Pro](papers/README.md#ax2601-02872)<br>[arXiv 2601.02872](https://arxiv.org/abs/2601.02872) | 收集 1,500 个中英文长上下文样本，长度从 8K 到 256K，覆盖 11 类主要任务。把是否需要全文、输入长度和难度分别标注，可以区分局部定位失败与跨全文综合失败。 |
-| 2026-02 | [MiniCPM-SALA](papers/README.md#ax2602-11761)<br>[arXiv 2602.11761](https://arxiv.org/abs/2602.11761) | 从已有 Transformer 检查点出发，选择哪些层保留稀疏读取，哪些改成线性递推。用约 1∶3 的 InfLLM-V2 与 Lightning Attention 配比，结合混合位置编码和继续训练，研究低成本架构转换。 |
-| 2026-02 | [GLM-5](papers/README.md#ax2602-15763)<br>[arXiv 2602.15763](https://arxiv.org/abs/2602.15763) | 在 GLM-9B 上对照固定交替滑窗、搜索滑窗层位和递推混合，并分别报告直接转换及继续训练后的结果。即使全局层数量相同，放在哪几层也会显著改变长距离检索成绩。 |
-| 2026-03 | [FlashAttention-4](papers/README.md#ax2603-05451)<br>[arXiv 2603.05451](https://arxiv.org/abs/2603.05451) | Blackwell 上矩阵乘加速后，指数运算和中间数据搬运占据更高比例。FA4 重排异步流水，部分指数用软件计算，按需重缩放，并利用片上张量存储与协作线程块降低反向传播的通信成本。 |
-| 2026-03 | <a name="ax2603-12201"></a>[IndexCache](papers/README.md#ax2603-12201)<br>[arXiv 2603.12201](https://arxiv.org/abs/2603.12201) | 相邻层经常选中相近的历史位置。IndexCache 只在部分层重新运行索引器，其余层复用已选位置并用自己的查询读取。作者比较免训练的层位搜索和多层蒸馏，量化少运行索引器的代价。 |
-| 2026-03 | [Attention Residuals / AttnRes](papers/README.md#ax2603-15031)<br>[arXiv 2603.15031](https://arxiv.org/abs/2603.15031) | 把查询的范围从序列位置扩展到网络深度。每层根据当前表示选择先前各层输出的混合权重，分块版本先在组内累加再跨组读取，减少保存和搬运全部中间层输出的开销。 |
-| 2026-03 | <a name="ax2603-15569"></a>[Mamba-3](papers/README.md#ax2603-15569)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10010352) | 从状态空间离散化出发，改进连续动力学到离散更新的近似，引入复数状态表示旋转，并用多输入多输出递推提高计算利用率。论文分别考察状态跟踪能力和实际推理速度。 |
+| 2026-01 | <a name="ax2601-02872"></a>[LongBench Pro](papers/README.md#ax2601-02872)<br>[arXiv 2601.02872](https://arxiv.org/abs/2601.02872) | 一段 128K 的材料可能只需查一句话，也可能要综合全篇。LongBench Pro 将 1,500 个中英文样本按全文或局部依赖、六档长度和四档难度标注，覆盖 8K–256K、11 类主任务和 25 类子任务。<br>在 46 个受测模型中，能稳定完成任务的长度通常短于标称窗口，同一模型的中英文表现也可能分化。按证据范围拆分结果，能进一步判断困难出在定位还是综合。 |
+| 2026-02 | [MiniCPM-SALA](papers/README.md#ax2602-11761)<br>[arXiv 2602.11761](https://arxiv.org/abs/2602.11761) | MiniCPM-SALA 从已有 Transformer 转换出 9B 混合模型。选层算法按约 1∶3 配置 InfLLM-V2 稀疏层和 Lightning Attention 线性层，配合混合位置编码 HyPE 与继续训练，让部分层保留远程精读能力。<br>作者估算转换训练较从头训练节省约 75% 成本。在单张 A6000D、256K 输入的测试中，推理速度最高达到全注意力对照的 3.5 倍。 |
+| 2026-02 | <a name="ax2602-15763"></a>[GLM-5](papers/README.md#ax2602-15763)<br>[arXiv 2602.15763](https://arxiv.org/abs/2602.15763) | GLM-5 采用 DSA。报告还用 40 层 GLM-9B 做架构选择实验，比较固定交替滑窗、搜索滑窗位置和递推混合，分别测直接转换与继续训练后的变化。<br>在追加训练后的 128K 评测中，搜索滑窗与 SimpleGDN 在 RULER 上分别为 69.59、67.03 分，在 RepoQA 上分别为 51.17、58.50 分。任务改变后两者排名互换，层位搜索所用的任务也影响判断。 |
+| 2026-03 | [FlashAttention-4](papers/README.md#ax2603-05451)<br>[arXiv 2603.05451](https://arxiv.org/abs/2603.05451) | Blackwell 的矩阵乘提速后，指数运算和中间数据搬运占比上升。FA4 重排异步流水，用软件分担部分指数运算，按需重缩放 softmax，并利用片上张量存储和双线程块协作减少反向传播通信。<br>在 B200、BF16 下，论文报告注意力内核最高达到 1,613 TFLOP/s，相对 cuDNN 9.13 和 Triton 的最高加速分别为 1.3 倍与 2.7 倍。算法仍计算全部可见位置对。 |
+| 2026-03 | <a name="ax2603-12201"></a>[IndexCache](papers/README.md#ax2603-12201)<br>[arXiv 2603.12201](https://arxiv.org/abs/2603.12201) | IndexCache 让少数层重算 DSA 索引，后续层复用入选下标，各自用自己的查询计算权重。免训练方案搜索在哪些层刷新，训练适配方案用一组层的平均注意力分布蒸馏保留下来的索引器。<br>30B 模型的免训练对照中，均匀保留四分之一索引器使长文平均分从 50.2 降到 43.0。维持相同数量、改用搜索布局后回到 49.9，刷新位置影响了大部分分差（[表 2–3](https://arxiv.org/pdf/2603.12201v1#page=8)）。 |
+| 2026-03 | [Attention Residuals / AttnRes](papers/README.md#ax2603-15031)<br>[arXiv 2603.15031](https://arxiv.org/abs/2603.15031) | PreNorm 残差逐层等权累加，深层中新输出相对已有表示的占比会缩小。AttnRes 在同一词元的不同深度上做 softmax，让每层按内容选择早期输出。分块版先在组内累加，再跨组读取，减少保存和搬运中间表示的开销。<br>作者将其用于总参数 48B、激活 3B 的 Kimi Linear，预训练 1.4T 词元，观察到不同深度的输出幅度和梯度分布更均匀。 |
+| 2026-03 | <a name="ax2603-15569"></a>[Mamba-3](papers/README.md#ax2603-15569)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10010352) | Mamba-3 从状态空间模型的离散化推导更灵活的递推，用复数状态表示旋转，再以多输入多输出（MIMO）更新提高硬件利用率。论文同时测状态跟踪、检索和语言建模。<br>在 1.5B 规模上，基础版本的下游平均准确率比受测 Gated DeltaNet 高 0.6 个百分点，MIMO 版再提高 1.2 个百分点。另一个状态大小实验中，用 Mamba-2 一半的状态规模获得了相近困惑度。 |
 
 **只换层位会怎样？** GLM-5 报告在 40 层 GLM-9B 上保留一半全局层，另一半使用 4,096 词元滑窗。固定交替与搜索层位在直接转换后的 RULER 128K 上分别为 6.51 和 53.95 分。以 64K 长度继续训练 190B token 后，分数变成 44.93 和 69.59。搜索与评测都用了 RULER 任务族，换任务后还需单独比较。[原文表 4–5](https://arxiv.org/pdf/2602.15763v2#page=6) · [HELMET 与 RepoQA 对照](reviews/causal-attention/evidence.md)
 
@@ -455,19 +489,31 @@ DeepSeek-V2 压缩的是每个位置的内容，V3.2 决定精读哪些位置。
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2026-04 · 会 | <a name="iclr2026-10006397"></a>[vAttention](papers/README.md#iclr2026-10006397)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10006397) | 当权重集中于少数位置时优先精算高分项，当权重分散时通过随机采样估计剩余贡献。将两者结合，给稀疏读出相对完整注意力的近似误差提供概率保证，研究不同头和查询上的估计可靠性。 |
-| 2026-04 · 会 | <a name="iclr2026-10008708"></a>[KVTC](papers/README.md#iclr2026-10008708)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10008708) | 面向等待下一轮请求复用的前缀缓存，先用主成分分析去除特征相关性，再自适应量化和熵编码。这样可减少闲置缓存的存储与传输量，重新使用时还需支付解码恢复的成本。 |
-| 2026-04 · 会 | <a name="iclr2026-10009074"></a>[Long-Context Attention Benchmark](papers/README.md#iclr2026-10009074)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009074) | 用统一的测试设置比较单设备稠密与稀疏内核、多设备上下文并行方案。通过改变掩码、序列长度和设备规模，分析局部内核加速在何种情况下会被跨设备通信抵消。 |
-| 2026-04 · 会 | <a name="iclr2026-10009449"></a>[KL-Guided Layer Selection](papers/README.md#iclr2026-10009449)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009449) | 先用少量通用文本训练，根据输出分布的 KL 散度估计替换各层的敏感度，再挑选适合转换成线性注意力的层。后续通过隐藏状态与输出分布对齐，把已有模型蒸馏成混合架构。 |
-| 2026-04 · 会 | <a name="iclr2026-10009641"></a>[ASEntmax](papers/README.md#iclr2026-10009641)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009641) | 上下文变长时，大量低分位置加起来也可能分走相当大的概率。ASEntmax 为能产生零权重的 entmax 增加可学习温度，让模型按任务需要在集中匹配少量模式和广泛汇总之间调整。 |
-| 2026-04 · 会 | <a name="iclr2026-10009893"></a>[FlexLA](papers/README.md#iclr2026-10009893)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009893) | 把多种线性注意力的实现归纳为块内计算、块间传递状态和合并输出三个阶段。编译器从高层 PyTorch 描述生成融合内核，并处理跨设备通信，便于直接比较不同递推规则的执行成本。 |
-| 2026-04 | <a name="ax2606-19348"></a>[DeepSeek-V4 / CSA 与 HCA](papers/README.md#ax2606-19348)<br>[arXiv 2606.19348](https://arxiv.org/abs/2606.19348) | 近处用滑窗保留原始 token，远处交替采用两种压缩。CSA 先轻度压缩再挑选相关条目，HCA 以更高压缩率合并历史后遍读摘要。远程读取的基本单位由单个位置变成了压缩记录。 |
-| 2026-05 | [StreamIndex](papers/README.md#ax2605-02568)<br>[arXiv 2605.02568](https://arxiv.org/abs/2605.02568) | 索引打分也可能产生很大的中间矩阵。StreamIndex 将历史分批送入打分器，持续合并局部 top-k，只保留当前领先的候选，再检查所得集合与全量选择的一致性。主要节省的是临时工作内存。 |
-| 2026-05 | [DASH](papers/README.md#ax2605-20936)<br>[arXiv 2605.20936](https://arxiv.org/abs/2605.20936) | 把每层应放全注意力还是线性算子的离散选择改写成可微搜索。先准备与教师模型对齐的候选算子，再冻结模型和算子权重，只优化结构选择参数，减少反复训练整套候选模型的成本。 |
-| 2026-05 | <a name="ax2605-22791"></a>[Gated DeltaNet-2](papers/README.md#ax2605-22791)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/148191) | 将 KDA 中同时控制擦写幅度的标量拆成两个向量门，键侧控制旧关联擦除多少，值侧控制新内容写入多少。把两门约束成同一标量可还原 KDA，论文还给出相应的分块训练算法。 |
-| 2026-06 · 会 | <a name="cvpr2026-cvpr"></a>[AdaCluster](papers/README.md#cvpr2026-cvpr)<br>[CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/html/Tan_AdaCluster_Adaptive_Query-Key_Clustering_for_Sparse_Attention_in_Video_Generation_CVPR_2026_paper.html) | 视频相邻帧中有大量相似查询和键。AdaCluster 分别按角度相似性与欧氏距离聚类，并随层内分布调整聚类数量和保留范围，在推理时减少重复计算，无需重新训练视频模型。 |
-| 2026-06 | <a name="ax2606-06467"></a>[You Only Index Once](papers/README.md#ax2606-06467)<br>[arXiv 2606.06467](https://arxiv.org/abs/2606.06467) | 在 YOCO 一类上层共享 KV 的模型中，进一步共享稀疏路由结果。一套索引器只挑一次 token，多个交叉解码层各自计算注意力，把搜索成本分摊到多层，代价是各层共用候选集合。 |
-| 2026-06 | [MiniMax Sparse Attention](papers/README.md#ax2606-13392)<br>[arXiv 2606.13392](https://arxiv.org/abs/2606.13392) | 在 GQA 每组内独立挑选历史块，由轻量索引分支筛选，主分支精算入选块。训练时用辅助 KL 损失指导索引器，执行时对齐块布局，并把局部块计入总读取预算。 |
+| 2026-04 · 会 | <a name="iclr2026-10006397"></a>[vAttention](papers/README.md#iclr2026-10006397)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10006397) | 当注意力集中在少数位置时，精算高分项容易覆盖大部分权重。分布平坦时，大量低分项的总贡献仍很大。vAttention 把 top-k 与随机采样结合，估计未精算部分的贡献，并对近似误差给出概率保证。<br>作者在 Llama-3.1-8B-Instruct 和 DeepSeek-R1-Distill-Llama-8B 上测 RULER-HARD，又用最长 32K 的生成实验检查多步解码质量。误差保证针对注意力近似。 |
+| 2026-04 · 会 | <a name="iclr2026-10008708"></a>[KVTC](papers/README.md#iclr2026-10008708)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10008708) | 对话暂停后，前缀 KV 可能要长时间等待复用。KVTC 先用主成分分析去除通道相关性，再按分量分配量化精度，最后用熵编码压缩，等请求恢复时解码还原。<br>作者在 Llama 3、Mistral NeMo 和 R1-Qwen 2.5 上评测推理与长文任务，报告部分配置可压缩约 20 倍。服务端节省的是闲置缓存的保存和传输空间，复用延迟还包括恢复时间。 |
+| 2026-04 · 会 | <a name="iclr2026-10009074"></a>[Long-Context Attention Benchmark](papers/README.md#iclr2026-10009074)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009074) | 同一稀疏掩码在单卡上能跳过许多矩阵块，多卡时却可能需要跨设备搬运 KV。该基准把单设备稠密与稀疏内核、分布式上下文并行方案接到同一测试接口。<br>作者分别改变掩码形状、序列长度和设备数，最大规模为 96 张 GPU。固定掩码比较扩展效率，再固定设备数比较不同掩码，可以区分本地计算节省与通信、负载不均带来的开销。 |
+| 2026-04 · 会 | <a name="iclr2026-10009449"></a>[KL-Guided Layer Selection](papers/README.md#iclr2026-10009449)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009449) | 预训练 Transformer 转成混合模型时，先用少量通用文本训练，通过输出分布的 KL 散度估计替换各层的敏感度，据此决定哪些层改用线性注意力。<br>选层后依次迁移注意力权重、对齐隐藏状态、匹配输出分布并短暂微调。作者将这种方法与固定比例均匀插层、依赖专用诊断数据的选层方法对照，检查通用语料上的敏感度能否预测最终表现。 |
+| 2026-04 · 会 | <a name="iclr2026-10009641"></a>[ASEntmax](papers/README.md#iclr2026-10009641)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009641) | 长度增加时，大量低分位置合计会分走可观的概率。ASEntmax 给能产生精确零权重的 entmax 加入可学习温度，使不同任务能在集中匹配少量模式和广泛汇总之间调整。<br>作者与 softmax、长度缩放 softmax 和固定温度 entmax 对照。合成任务报告最高外推到训练长度的 1,000 倍，语言建模则在 8 倍训练长度上比较困惑度和检索准确率。 |
+| 2026-04 · 会 | <a name="iclr2026-10009893"></a>[FlexLA](papers/README.md#iclr2026-10009893)<br>[ICLR 2026](https://iclr.cc/virtual/2026/poster/10009893) | FlexLA 将线性注意力拆成块内计算、跨块状态传播和合并输出。编译器从高层 PyTorch 表达式生成融合内核，在矩阵块粒度安排计算与通信，减少主机同步。<br>作者既比较多种更新规则生成的内核与手工优化实现，也用标量门控线性注意力在 128 张 GPU 上扩展至 1,600 万词元，报告接近线性的并行扩展效率。后一个实验限定了递推类型。 |
+| 2026-04 | <a name="ax2606-19348"></a>[DeepSeek-V4 / CSA 与 HCA](papers/README.md#ax2606-19348)<br>[arXiv 2606.19348](https://arxiv.org/abs/2606.19348) | DeepSeek-V4 用滑窗保留近处原词，远处交替使用两种有损压缩。CSA 先把相邻词元合成记录，再从中选取相关项。HCA 压缩得更强，直接遍读剩余摘要。两条路径保留的记录数都随历史增长。<br>1M 上下文下，V4-Pro 每生成一个词元的等价 FP8 运算量和 KV 缓存字节数分别为 V3.2 的 27% 和 10%。这些差异同时受架构、规模和精度变化影响。 |
+| 2026-05 | <a name="ax2605-02568"></a>[StreamIndex](papers/README.md#ax2605-02568)<br>[arXiv 2605.02568](https://arxiv.org/abs/2605.02568) | 索引器即使只返回少数下标，也可能先生成庞大的打分矩阵。StreamIndex 分块打分，持续合并每块的 top-k，只保留当前领先的候选，并与全量打分结果核对入选集合。<br>单张 H200、长度 262,144、模拟 V4-Flash 维度，配合同一 TileLang 注意力核时，全量保存分数的版本显存不足，分块版峰值 18.56 GB、耗时 1.97 秒。测量范围是单层索引与注意力计算。 |
+| 2026-05 | <a name="ax2605-20936"></a>[DASH](papers/README.md#ax2605-20936)<br>[arXiv 2605.20936](https://arxiv.org/abs/2605.20936) | 全注意力层与线性层放在哪里，逐个布局重新训练代价很高。DASH 先让候选算子对齐教师模型，再冻结骨干和候选权重，只优化控制逐层选择的连续参数，最后确定离散架构。<br>作者报告一次搜索使用 12.3M 词元，在单张 RTX Pro 6000 上约需 20 分钟。评估从原始检查点转成可用模型的总成本，还要计入前期候选对齐和选定结构后的蒸馏。 |
+| 2026-05 | <a name="ax2605-22791"></a>[Gated DeltaNet-2](papers/README.md#ax2605-22791)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/148191) | KDA 用同一标量控制本次纠错中擦除和写入的幅度。GDN-2 在保留通道衰减的同时，给键侧擦除和值侧写入各配一个向量门。把两门约束为同一标量即可还原 KDA，论文给出对应的分块前向和反向算法。<br>在 1.3B 参数、100B FineWeb-Edu 词元的对照中，改进在 RULER 多键检索上尤其明显。作者另测了纯递推和保留全注意力层的混合配置。 |
+| 2026-06 · 会 | <a name="cvpr2026-cvpr"></a>[AdaCluster](papers/README.md#cvpr2026-cvpr)<br>[CVPR 2026](https://openaccess.thecvf.com/content/CVPR2026/html/Tan_AdaCluster_Adaptive_Query-Key_Clustering_for_Sparse_Attention_in_Video_Generation_CVPR_2026_paper.html) | 视频扩散模型在不同层的词元分布变化明显。AdaCluster 以角度相似性聚类查询、以欧氏距离聚类键，再按当前层的分布调整簇数和筛选阈值，只对重要簇投入更多计算。<br>作者在单张 A40 上测试 CogVideoX-2B、HunyuanVideo 和 Wan-2.1，比较生成质量与推理延迟。各模型报告的最高加速介于 1.67 倍和 4.31 倍之间，整个过程无需重训。 |
+| 2026-06 | <a name="ax2606-06467"></a>[You Only Index Once](papers/README.md#ax2606-06467)<br>[arXiv 2606.06467](https://arxiv.org/abs/2606.06467) | YOCO 的多个交叉解码层共用 KV，每层仍可各自搜索。CLSA 再把词元级 top-k 选择提到这些层之前，只运行一次索引器。后续各层可以给候选赋不同权重，重新选择的范围受同一组下标限制。<br>作者在短文、长文和 128K 推理中分别检查质量、解码速度与整体吞吐。共享 KV 降低缓存存储，共享下标节省逐层扫描，两项收益可以同时出现。 |
+| 2026-06 | <a name="ax2606-13392"></a>[MiniMax Sparse Attention](papers/README.md#ax2606-13392)<br>[arXiv 2606.13392](https://arxiv.org/abs/2606.13392) | MiniMax Sparse Attention（MSA）在每个 GQA 组内独立选块。轻量索引分支用辅助 KL 损失学习块的重要性，主分支精算入选块。局部块也占读取预算，块布局与 GPU 内核一起设计。<br>作者以 109B 模型对照 GQA。图 4 采用 1M 上下文，每组选 16 块、每块 128 个词元。注意力计算量降至约 1/28.4，H800 上预填充和解码的注意力计算分别加速 14.2 倍和 7.6 倍。 |
+
+**只保留 2,048 个位置，还要打多少分？** 以一条长 131,072 个词元的序列通过一层因果注意力为例。为便于比较，假设每个查询都从可见前缀选词，计入当前位置，忽略头数和每对向量的维度。块索引一行统计查询与块的配对数。
+
+| 计算环节 | 一次预填充的配对数 | 哪些方法改变这项开销？ |
+| --- | ---: | --- |
+| 全前缀逐词打分 | 131,072 × 131,073 ÷ 2，约 85.90 亿 | [DSA](#ax2512-02556) 把这一步交给轻量索引器。[StreamIndex](#ax2605-02568) 分块合并候选，减少同时保存的分数。 |
+| 每次最多精读 2,048 个位置 | 前 2,048 个查询可见的前缀更短，合计约 2.66 亿 | [IndexCache](#ax2603-12201) 复用下标，减少多层重复筛选。各层仍分别对入选位置计算主注意力。 |
+| 按 128 个词元分块打分 | 128 × (1 + 2 + … + 1,024)，约 6,717 万对 | 这是每个查询都打分到当前块的示意计数。[MSA](#ax2606-13392) 用 16 个块实现每组 2,048 个词元的读取预算。 |
+
+前两行分别估算 DSA 的筛选和精读，第三行演示换用块索引后要给多少个候选打分。同样精读 2,048 个词元，逐词选择可以分散到 2,048 处，按块选择则一次带回连续的 128 个词元。后者更容易连续访存，也可能把无关邻居一起读回来。[DSA 的逐词预算](https://arxiv.org/pdf/2512.02556v1#page=4) · [MSA 图 4 的块配置](https://arxiv.org/pdf/2606.13392#page=12)
+
+再往后看，[V4 的 CSA](#ax2606-19348) 读回压缩记录，[RecSA](#ax2611-07232) 只展开部分树分支。每对向量的维度、筛选开销、数据搬运和执行重叠程度都会影响延迟。[MSA2 分阶段计时](#index-cost)
 
 <a name="delta"></a>
 
@@ -508,17 +554,19 @@ NHA 把长期槽位与短期原词放进同一次归一化，NAtS-L 则先决定
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2026-07 · 会 | <a name="acl2026-acl176"></a>[Native Hybrid Attention / NHA](papers/README.md#acl2026-acl176)<br>[ACL 2026](https://aclanthology.org/2026.acl-long.176/) | 用递推方式更新长期键值槽，把它们与短期滑窗内的逐词 KV 放在同一次 softmax 中竞争。每个查询头可以直接分配给旧摘要和新细节不同的权重，随输入调整两种记忆的用量。 |
-| 2026-07 · 会 | <a name="acl2026-acl46"></a>[RoBSA](papers/README.md#acl2026-acl46)<br>[ACL 2026](https://aclanthology.org/2026.acl-long.46/) | 利用 MLA 已经把 RoPE 分量单独保存的特点，在解码时用这部分信息低成本估计候选块。再由完整注意力读取入选块，允许各层采用不同的稀疏选择，适用于已有 MLA 模型。 |
-| 2026-07 · 会 | <a name="acl2026-acl51"></a>[Attention Attractors](papers/README.md#acl2026-acl51)<br>[ACL 2026](https://aclanthology.org/2026.acl-long.51/) | 追踪在不同查询下都反复获得高权重的词，考察它们如何汇聚前文并参与后续预测。受测模型中，许多汇聚位置来自语义较弱的常用词，其权重还与特定激活维度相关。 |
-| 2026-07 · 会 | <a name="icml2026-61048"></a>[Sketch & Walk](papers/README.md#icml2026-61048)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/61048) | 用 Hadamard 随机投影粗估打分，再沿层间路径累计一个位置对后续表示的间接影响。按累计影响选择块，在提示预填充和逐步解码中复用同一套筛选逻辑，无需额外训练。 |
-| 2026-07 · 会 | <a name="icml2026-61955"></a>[TileSparse](papers/README.md#icml2026-61955)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/61955) | 当多个查询头共享一份 KV 时，并非每个头都需要同一批键。TileSparse 把查询头与键联合纳入选择，按硬件真正执行的矩阵块分配预算，针对受计算吞吐限制的解码减少无效乘法。 |
-| 2026-07 · 会 | <a name="icml2026-62207"></a>[NAtS-L](papers/README.md#icml2026-62207)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/62207) | 将混合架构的选择从整层推进到同层内的单个 token。通过学习路由，让部分位置保留逐词 KV 供 softmax 读取，其余位置由 Gated DeltaNet 汇总，使模型能按内容控制精确缓存的大小。 |
-| 2026-07 · 会 | <a name="icml2026-62833"></a>[Softplus Attention](papers/README.md#icml2026-62833)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/62833) | 用 Softplus 将分数变为正数，经 L1 归一化和动态缩放控制分布形状，再用第二阶段重加权突出显著位置。论文研究推理序列变长时，这种处理能否减缓注意力逐渐分散的问题。 |
-| 2026-07 · 会 | <a name="icml2026-63733"></a>[Preconditioned DeltaNet](papers/README.md#icml2026-63733)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/63733) | 把键值关联的写入视作在线最小二乘拟合。用对角预条件近似损失曲率，按方向修正更新步长，让 DeltaNet、GDN 和 KDA 在写入时利用不同键方向累积的统计信息。 |
-| 2026-07 · 会 | <a name="icml2026-65832"></a>[Kalman Linear Attention](papers/README.md#icml2026-65832)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/65832) | 在记忆状态之外显式追踪估计的不确定性，由贝叶斯滤波决定新观测应对当前记忆产生多大影响。把卡尔曼滤波改写成信息形式，使沿时间的更新能通过满足结合律的扫描并行计算。 |
-| 2026-07 · 会 | <a name="icml2026-66558"></a>[CapKV](papers/README.md#icml2026-66558)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/66558) | 在注意力的线性高斯近似下，用保留子集能传递的互信息衡量缓存价值。借助统计杠杆分数近似选择最有信息量的 KV，把多种已有驱逐策略放到同一个优化目标下比较。 |
-| 2026-07 | [Through the Bottleneck](papers/README.md#ax2607-23054)<br>[arXiv 2607.23054](https://arxiv.org/abs/2607.23054) | 在一个 114M 参数的 MLA 模型中，用奇异值分解、线性探针和干预检查内容潜向量与位置分量。研究显示该模型在压缩后仍能保留实体身份，并定位了参与模式续写的特定头。 |
+| 2026-07 · 会 | <a name="acl2026-acl176"></a>[Native Hybrid Attention / NHA](papers/README.md#acl2026-acl176)<br>[ACL 2026](https://aclanthology.org/2026.acl-long.176/) | NHA 用线性递推更新长期键值槽，把槽位与短期滑窗内逐词保存的 KV 放进同一次 softmax。每个词元、每个头都可以按当前查询在两类记忆之间分配权重，省去额外的融合参数。<br>改变各层窗口大小就能调整保留多少原始记录。作者在关联回忆和常识推理上与 Transformer 及其他混合模型比较，还验证了把已有预训练模型转换成这种结构的可行性。 |
+| 2026-07 · 会 | <a name="acl2026-acl46"></a>[RoBSA](papers/README.md#acl2026-acl46)<br>[ACL 2026](https://aclanthology.org/2026.acl-long.46/) | RoBSA 利用 MLA 将旋转位置分量单独保存的设计。在逐词解码时，先用这部分较小的表示为历史块评分，再让完整注意力读取入选块。各层可采用不同的筛选策略，转换时无需重新训练。<br>论文以长上下文全注意力为对照，报告解码阶段端到端最高 2.55 倍加速。迁移到其他骨干时，首先要看其位置分量能否独立取出并用于筛选。 |
+| 2026-07 · 会 | <a name="acl2026-acl51"></a>[Attention Attractors](papers/README.md#acl2026-acl51)<br>[ACL 2026](https://aclanthology.org/2026.acl-long.51/) | 作者追踪不同查询反复赋予高权重的位置，逐层统计这些词的分布，检查它们是否汇总了前文、汇总的信息又如何参与后续预测。<br>受测模型中，许多吸引注意力的词是 the 一类自身语义较弱的常用词，获得的权重与特定激活维度相关。判断一个位置的作用时，既要看原词语义，也要看深层表示已从前文收集了什么。 |
+| 2026-07 · 会 | <a name="icml2026-61048"></a>[Sketch & Walk](papers/README.md#icml2026-61048)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/61048) | 有些位置对当前查询的直接权重很低，却通过中间位置影响了后续层。Sketch & Walk 先用 Hadamard 随机投影估算打分，再沿层间路径累积间接影响，以累计分数选择高分块。<br>同一套免训练逻辑用于提示预填充和逐步解码。作者报告在保留约 20% 注意力连接时，多项任务的准确率接近稠密基线，并以 FlashAttention-2 对照包含筛选在内的注意力耗时。 |
+| 2026-07 · 会 | <a name="icml2026-61955"></a>[TileSparse](papers/README.md#icml2026-61955)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/61955) | MLA 等架构中，多个查询头共用一个键，各头对它的需求仍有差异。TileSparse 同时筛选查询头和键，按硬件执行的矩阵块计算预算，把省下的乘法用于读取更多重要词元。<br>分级方案让不同键对应不同数量的查询头，并通过自动调优选择布局。作者报告一组配置减少 40.8% 的注意力计算量，保留全注意力约 99% 的准确率，主要面向计算吞吐受限的解码。 |
+| 2026-07 · 会 | <a name="icml2026-62207"></a>[NAtS-L](papers/README.md#icml2026-62207)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/62207) | Kimi Linear 按层分配两种读取方式，NAtS-L 将决定细化到同层的单个词元。路由器学习哪些信息只在近期有用，可交给 Gated DeltaNet 汇总，哪些信息未来还要精确查找，需要单独保存 KV。<br>搜索对象由层数比例变成不同词元的处理方式。即使两段提示等长，它们保留的逐词记录数也可以不同，因此评估时要同时看召回表现和实际缓存量。 |
+| 2026-07 · 会 | <a name="icml2026-62833"></a>[Softplus Attention](papers/README.md#icml2026-62833)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/62833) | Softplus Attention 把归一化和突出高分位置分成两步。先用 Softplus 得到正权重，做 L1 归一化，再按熵的变化动态缩放并重新加权，让长序列中的关键位置仍能获得较大权重。<br>作者分别评测长文检索和下一词预测。在论文的长度外推设置里，输入增至训练长度的 16 倍时验证损失仍接近原水平。检索实验另测远处目标能否被准确找回。 |
+| 2026-07 · 会 | <a name="icml2026-63733"></a>[Preconditioned DeltaNet](papers/README.md#icml2026-63733)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/63733) | 把写入键值关联看作在线最小二乘拟合时，不同键方向累积的观测量不同，统一步长可能让某些方向被过度修改。作者从精确预条件推导线性注意力与 delta 规则的联系，再用对角近似降低曲率估计成本。<br>论文给出 DeltaNet、GDN 和 KDA 的分块并行版本，在 340M 和 1B 模型上比较合成回忆与语言建模，检查按方向校正步长的收益。 |
+| 2026-07 · 会 | <a name="icml2026-65832"></a>[Kalman Linear Attention](papers/README.md#icml2026-65832)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/65832) | Kalman Linear Attention 在记忆值之外保留估计的不确定性。旧估计越可靠，新观测带来的修订通常越小。相同的输入残差在不同历史下因此可以触发不同强度的写入。<br>作者把卡尔曼滤波改写成信息形式，让相邻时间段的更新满足结合律，可用并行扫描训练。论文以现代状态空间模型和门控线性注意力为基线，评测离散词元操作与状态跟踪。 |
+| 2026-07 · 会 | <a name="icml2026-66558"></a>[CapKV](papers/README.md#icml2026-66558)<br>[ICML 2026](https://icml.cc/virtual/2026/poster/66558) | 多条 KV 即使各自权重都高，也可能只传递相近信息。CapKV 在注意力的线性高斯近似下，以保留子集和预测之间的互信息为目标，用对数行列式衡量整组记录覆盖的信息方向。<br>实际驱逐时用统计杠杆分数近似选择，降低逐个尝试子集的成本。作者用同一目标解释多种已有策略，并在多模型长文任务中比较固定缓存预算下的生成质量。 |
+| 2026-07 | [Through the Bottleneck](papers/README.md#ax2607-23054)<br>[arXiv 2607.23054](https://arxiv.org/abs/2607.23054) | MLA 把内容压入潜向量，同时单独保存旋转位置分量。作者在一个 114M 参数的 MLA 模型上，用奇异值分解测各层有效秩，用线性探针读出实体身份，再干预相应表示检查预测变化。<br>受测模型中，负责匹配并续写重复模式的归纳头集中在第 12 层，第 15 层同时出现最高有效秩和最强干预效应。这些层号来自单个小模型，跨规模时需要重新定位。 |
+
+**同一笔订单，哪一步决定还能不能看到旧地址？** [Kimi Linear](#ax2510-26692) 先在架构里指定保留完整记录的层。[NAtS-L](#icml2026-62207) 在词元经过这一层时决定要不要为它保留独立 KV。[NHA](#acl2026-acl176) 给近期原词留出窗口，等问题出现时，再让查询在窗口与长期槽位之间分配权重。地址一旦移出窗口，后续查询能否找到它便取决于槽位里还保留了哪些细节。
 
 <a name="late-summer"></a>
 
@@ -528,12 +576,12 @@ NHA 把长期槽位与短期原词放进同一次归一化，NAtS-L 则先决定
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2026-08 | [LongCat Sparse Attention](papers/README.md#ax2608-01662)<br>[arXiv 2608.01662](https://arxiv.org/abs/2608.01662) | 研究 DSA 在部署时的两个瓶颈，索引反复打分和选中 KV 的地址过于分散。通过整理连续访存、跨层复用索引和分层筛选缩小搜索范围，分别考察各步骤对长序列延迟的影响。 |
-| 2026-09 | [Recall and Control](papers/README.md#ax2609-04434)<br>[arXiv 2609.04434](https://arxiv.org/abs/2609.04434) | 在 Qwen3.5-4B 与 Falcon-H1-3B 中，提示处理完后拆开逐位置 KV 和递推状态。受测任务中，前者对事实与位置查找更重要，后者对持续遵守指定语言和角色更重要。 |
-| 2026-09 | [RouteRelay](papers/README.md#ax2609-07306)<br>[arXiv 2609.07306](https://arxiv.org/abs/2609.07306) | 让少数层完整路由，中间层只重评上一层的入选块及少量接近入选或随机抽到的候选。只有候选超过原集合中的最低分时，才为该行重新搜索，让刷新频率随层间变化而变。 |
-| 2026-09 | [Complex KDA](papers/README.md#ax2609-24797)<br>[arXiv 2609.24797](https://arxiv.org/abs/2609.24797) | 扩大 KDA 通道门和纠错系数的取值范围，让通道门提供一次反射，与单次 delta 变换组合实现二维旋转。在保持对角加秩一结构的同时，增强了模型对循环状态的跟踪能力。 |
-| 2026-09 | [How Linear Attention Remembers](papers/README.md#ax2609-33093)<br>[arXiv 2609.33093](https://arxiv.org/abs/2609.33093) | 在两段含不同事实的提示之间交换指定状态，观察输出跟随哪一段变化。在受测混合 GDN 的查找任务里，交换 KV 对答案身份的影响远高于交换递推状态。纯递推模型另有读写路径。 |
-| 2026-09 | [Cyclic Flow Attention / CyFA](papers/README.md#ax2609-36259)<br>[arXiv 2609.36259](https://arxiv.org/abs/2609.36259) | 用可学习时钟同步移动键槽和值槽，将每条新信息写到相对年龄为零的位置，查询再按内容选槽。换到绝对时钟坐标后，可以用两组标量衰减递推实现，并保留分块并行能力。 |
+| 2026-08 | [LongCat Sparse Attention](papers/README.md#ax2608-01662)<br>[arXiv 2608.01662](https://arxiv.org/abs/2608.01662) | LongCat Sparse Attention 分别处理 DSA 的三种成本。把分散的 KV 整理为连续访存单元，用跨层蒸馏让相邻层复用索引，再通过分级筛选缩小精排范围。前两项改变数据布局和重复次数，第三项减少打分对象。<br>作者在 69B-A3B 到 560B-A27B 模型上与全注意力比较通用和长文任务，报告两类成绩接近，并将原生训练的上下文扩展至 1M。 |
+| 2026-09 | [Recall and Control](papers/README.md#ax2609-04434)<br>[arXiv 2609.04434](https://arxiv.org/abs/2609.04434) | 在 Qwen3.5-4B 和 Falcon-H1-3B 上，作者预填充后只保留逐词 KV 或递推状态，再把两个提示的两类缓存交叉配对，检查回答的内容和语言分别跟随哪一端。<br>精确检索时，只留 KV 可保留完整模型准确率的 64%–98%，只留递推状态则降到零。控制输出语言时，只留 KV 的准确率约为 1%。交换实验中，答案值主要跟随 KV，语言主要跟随递推状态。 |
+| 2026-09 | <a name="ax2609-07306"></a>[RouteRelay](papers/README.md#ax2609-07306)<br>[arXiv 2609.07306](https://arxiv.org/abs/2609.07306) | RouteRelay 让少数层完整选块，中间层只重评上一层入选块和少量接近入选或随机抽取的候选。若候选超过原集合最低分，才为该查询行重新搜索。<br>在层间打分变化由小到大的三组实验中，重搜比例分别为 25.0%、55.4%、78.2%，路由召回均至少为 99.99%。未融合的 CPU 实现仍慢于稠密矩阵乘，整理查询行和更新候选也要耗时。 |
+| 2026-09 | [Complex KDA](papers/README.md#ax2609-24797)<br>[arXiv 2609.24797](https://arxiv.org/abs/2609.24797) | Complex KDA 把通道门的范围扩至 [−1, 1]，把纠错系数扩至 [0, 2]。负门值能翻转方向，与一次 delta 反射组合即可表示二维旋转，单步转移仍有对角加秩一结构。<br>在 S₃、S₄ 群运算跟踪和周期音频续写实验中，同时放宽两种范围的长度外推表现最好。常规语言建模成绩与 KDA 基线接近，周期状态跟踪更能显示这种变化的效果。 |
+| 2026-09 | <a name="ax2609-33093"></a>[How Linear Attention Remembers](papers/README.md#ax2609-33093)<br>[arXiv 2609.33093](https://arxiv.org/abs/2609.33093) | 作者对含不同事实的两段提示交换指定状态，再观察答案是否切换。对纯递推模型，还分别改变经过的词元数、后续写入数量和新旧写入方向的重合程度，区分时间衰减与写入干扰。<br>在受测范围内，后续写入与旧记忆重叠时更容易破坏召回，单纯拉长间隔的影响较小。加入全注意力层后，直接决定答案身份的信息主要转移到逐词 KV 中。 |
+| 2026-09 | [Cyclic Flow Attention / CyFA](papers/README.md#ax2609-36259)<br>[arXiv 2609.36259](https://arxiv.org/abs/2609.36259) | CyFA 用可学习的时钟同步移动键槽和值槽，把新内容写入相对年龄为零的槽位，再按内容查找。切换到绝对时钟坐标后，可用两组标量衰减递推实现同一运算，支持分块并行。<br>400M 模型消融中，槽数从 63 增到 127、255 时，召回均分依次为 26.68、33.25、34.83。固定时钟也会降低成绩，槽位数量和移动速度都会影响能分辨的历史（[表 4](https://arxiv.org/pdf/2609.36259v1#page=10)）。 |
 
 <a name="autumn"></a>
 
@@ -543,18 +591,18 @@ NHA 把长期槽位与短期原词放进同一次归一化，NAtS-L 则先决定
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2026-10 | [Gated Slot Attention-2 / GSA2](papers/README.md#ax2610-02816)<br>[arXiv 2610.02816](https://arxiv.org/abs/2610.02816) | 将记忆拆成键到槽位和槽位到值两段，前段用门控 Oja 规则调整寻址，后段用门控 delta 规则改写内容。对照只修正一侧和同时修正两侧，检验地址与内容能否分别更新。 |
-| 2026-10 | <a name="ax2610-04635"></a>[LatentIndex](papers/README.md#ax2610-04635)<br>[arXiv 2610.04635](https://arxiv.org/abs/2610.04635) | 多层共用一份低维索引缓存，各层仍能以自己的查询打分和选词。分层变体先由首层提出候选，后续层在其中重排，减少重复扫描，同时给不同层保留选择不同证据的自由。 |
-| 2026-11 | <a name="ax2611-01909"></a>[Who Asks, Who Answers](papers/README.md#ax2611-01909)<br>[arXiv 2611.01909](https://arxiv.org/abs/2611.01909) | 在混合模型中分别干预下游读取头的查询和键。对 Qwen3.5-9B 的特定路径，去掉上游递推块的影响再重算查询，目标选择性下降更大，说明递推层也参与形成检索地址。 |
-| 2026-11 | [Recursive Sparse Attention / RecSA](papers/README.md#ax2611-07232)<br>[arXiv 2611.07232](https://arxiv.org/abs/2611.07232) | 将历史 KV 组织成树，查询从根向下只展开少量分支。最终把精确 token 与未展开分支的摘要一起归一化。分支数和每级预算固定时，每次查询的搜索随长度对数增长，底层 KV 仍需保存。 |
-| 2026-11 | [SPARE](papers/README.md#ax2611-07552)<br>[arXiv 2611.07552](https://arxiv.org/abs/2611.07552) | 用校准数据估计各层各头的键子空间，给不同状态分配不同秩，在压缩坐标中直接读写并补偿投影造成的偏差。论文比较同一字节预算下的子空间压缩与直接裁剪，测量两者损失的召回能力。 |
-| 2026-11 | [ADIndex](papers/README.md#ax2611-12956)<br>[arXiv 2611.12956](https://arxiv.org/abs/2611.12956) | 利用多个查询常常找回同一批历史位置的现象，逐层校准哪些查询值得分组。以组级蒸馏训练索引器，为同组查询共享候选池，减少每个查询都重新扫描整个前缀的次数。 |
-| 2026-11 | [Bilateral Log-Linear Attention](papers/README.md#ax2611-18974)<br>[arXiv 2611.18974](https://arxiv.org/abs/2611.18974) | 在偏重近邻的多级记忆之外，再维护一套锚定序列起点的层级，合并两次因果读取结果。远在开头的指令与刚出现的内容都能保留更细的分辨率，状态数量仍随长度对数增长。 |
-| 2026-11 | <a name="ax2611-20403"></a>[Attention Sinks as Spectral Spikes](papers/README.md#ax2611-20403)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/153587) | 从表示的协方差谱中找出与注意力汇聚对应的突出方向，分析输出门如何改变这些方向的强度。把前向激活和反向梯度的集中程度放在一起考察，解释门控影响训练稳定性的途径。 |
-| 2026-11 | [Lost in a Few Heads](papers/README.md#ax2611-21917)<br>[arXiv 2611.21917](https://arxiv.org/abs/2611.21917) | 固定读块预算，用精确选择作参照，定位哪些头因块平均而遗漏关键 token。修复少量头能大幅提高多键检索，却可能降低常见词抽取成绩，说明选块误差对任务的影响有明显差异。 |
-| 2026-11 | [DTS / Delta-Based Tile Scoring](papers/README.md#ax2611-25938)<br>[arXiv 2611.25938](https://arxiv.org/abs/2611.25938) | 比较局部相邻查询和键向量的变化，选出更能代表一个计算块的位置。先用代表点估计块的重要性，再对入选块使用原始查询、键和值计算注意力，降低稀疏预填充的打分成本。 |
-| 2026-11 | [Eliciting Recall](papers/README.md#ax2611-32969)<br>[arXiv 2611.32969](https://arxiv.org/abs/2611.32969) | 先从真实语料分离出需要回想罕见关联的预测位置，再改变训练中的重复信号、提示方式和答案前缀。结果显示模型能存多少、是否学会写入、能否自行生成完整答案需要分别测量。 |
-| 2026-11 | [Native Compressed Attention / NCA](papers/README.md#ax2612-00550)<br>[arXiv 2612.00550](https://arxiv.org/abs/2612.00550) | 在每个块内用学习到的分数保留重要 token 作为锚点，其余内容合并成摘要。再按不同头对压缩的敏感度分配锚点数量，通过短期微调让已有模型适应这种非均匀 KV 表示。 |
+| 2026-10 | [Gated Slot Attention-2 / GSA2](papers/README.md#ax2610-02816)<br>[arXiv 2610.02816](https://arxiv.org/abs/2610.02816) | GSA2 将关联拆成“键到槽位”和“槽位到值”两段。前段用门控 Oja 规则修正键如何找到槽位，后段用门控 delta 规则改写该槽位返回的内容。两段共用同一套槽位表示。<br>在约 1.3B 参数、100B FineWeb-Edu 词元的实验中，作者对比单侧校正、两侧同规则和两侧互补规则，并改变槽数。默认 128 槽综合表现较好，双侧更新也增加了实际计算开销。 |
+| 2026-10 | <a name="ax2610-04635"></a>[LatentIndex](papers/README.md#ax2610-04635)<br>[arXiv 2610.04635](https://arxiv.org/abs/2610.04635) | LatentIndex 用组内首层的隐状态构造低维索引缓存，把各层解码历史键的变换移到查询端，让不同层在同一份表示上独立选词。分层版本先筛出公共候选池，再交给各层重排。<br>四层共享时，DeepSeek-V3.2 的索引缓存逻辑容量减少 61.1%。这项节省针对筛选所用的键，主注意力后续仍要读取入选位置对应的 KV。 |
+| 2026-11 | <a name="ax2611-01909"></a>[Who Asks, Who Answers](papers/README.md#ax2611-01909)<br>[arXiv 2611.01909](https://arxiv.org/abs/2611.01909) | 在 Qwen3.5 和 Granite 4.0 的查找任务中，早期模块保留词元身份，后续递推模块在最后一个位置构造要查找的目标，全注意力头据此生成查询并读取对应值。<br>把寻址表示移植到询问另一个键的提示中，97%–99% 的受测样例随之改变检索目标。作者还比较六个规模的 Qwen3.5，发现较大模型会把这一步分散到多个依次引导读取的模块。 |
+| 2026-11 | <a name="ax2611-07232"></a>[Recursive Sparse Attention / RecSA](papers/README.md#ax2611-07232)<br>[arXiv 2611.07232](https://arxiv.org/abs/2611.07232) | RecSA 为历史 KV 建树，查询自顶向下展开少数分支，把精确词元和未展开分支的摘要一起归一化。固定分支数和每级预算时，单次搜索量随长度对数增长，底层 KV 仍需保存。<br>从 Qwen3-4B 出发，在 32K 长度追加训练 0.62B 词元后，1M RULER 均分为 60.5，Dense+DCA 为 40.0。各分项仅测 16 个样本，变量跟踪为 95.0，多键检索 MK3 只有 6.2。 |
+| 2026-11 | [SPARE](papers/README.md#ax2611-07552)<br>[arXiv 2611.07552](https://arxiv.org/abs/2611.07552) | SPARE 用校准键估计各层各头的子空间，分配不同的秩，在压缩坐标里直接读写递推状态，并补偿投影改变键方向后引入的写入偏差。<br>首版表 1 用 1.3B 纯 Gated DeltaNet 做 512 道四选一查找题。原始 48 MiB 状态准确率为 70.51%，压至 6 MiB 后，SPARE 得到 56.84%，同预算直接裁剪坐标得到 23.44%（[首版表 1](https://arxiv.org/pdf/2611.07552v1#page=6)）。 |
+| 2026-11 | [ADIndex](papers/README.md#ax2611-12956)<br>[arXiv 2611.12956](https://arxiv.org/abs/2611.12956) | 同层的相邻查询常找回相同词元，重合程度又随层变化。ADIndex 逐层校准查询组大小和候选预算，用组级蒸馏训练索引器。组内共享一次前缀扫描的结果，每个查询再单独精排。<br>论文在 DeepSeek-V3.2 和 GLM-5.1 上评测。256K 时预填充和解码内核最高分别加速 6.22 倍、3.40 倍。另在 128K 测得端到端服务加速 1.54 倍。 |
+| 2026-11 | <a name="ax2611-18974"></a>[Bilateral Log-Linear Attention](papers/README.md#ax2611-18974)<br>[arXiv 2611.18974](https://arxiv.org/abs/2611.18974) | 原始 Log-Linear Attention 对近期内容保留更多细节。双侧版本新增一套以序列起点为锚的层级，合并两支因果读出，让开头和近邻都有较细分辨率。固定宽度和块长时，状态数仍按对数增长。<br>相对单向版本，多查询关联回忆（MQAR）平均准确率从 76.37% 升至 96.12%。在参数量近似匹配、长度 6,144 的六项 RULER 查找测试中，均分从 26.97% 升至 50.03%。 |
+| 2026-11 | <a name="ax2611-20403"></a>[Attention Sinks as Spectral Spikes](papers/README.md#ax2611-20403)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/153587) | 若许多查询都给开头位置高权重，多个输出会反复混入相近的值向量。作者在表示的协方差谱中追踪这些共同方向形成的尖峰，分析 SDPA 后的输出门怎样改变它们的强度。<br>前向测量中，门控削弱异常方向，提高有效秩。反向测量中，经过首词值向量的梯度受到抑制。两组观察把注意力汇聚、表示集中和训练时的梯度变化联系起来。 |
+| 2026-11 | <a name="ax2611-21917"></a>[Lost in a Few Heads](papers/README.md#ax2611-21917)<br>[arXiv 2611.21917](https://arxiv.org/abs/2611.21917) | 固定读块预算后，作者用精确选择作参照，定位因块平均而遗漏关键词元的头，再让少数头恢复全注意力，或只在解码时修正评分。<br>InfLLM-V2-8B、32K 下，指定头恢复全注意力后，多键检索 MK3 从 63.1 升到 96.0，常见词抽取 CWE 从 45.5 降到 33.9。只在解码修正评分时，两项分别为 85.6 和 45.6（[表 3](https://arxiv.org/pdf/2611.21917v2#page=11)）。 |
+| 2026-11 | <a name="ax2611-25938"></a>[DTS / Delta-Based Tile Scoring](papers/README.md#ax2611-25938)<br>[arXiv 2611.25938](https://arxiv.org/abs/2611.25938) | DTS 比较局部相邻 Q、K 向量的变化，选取代表点给计算块打分。候选确定后，再用原始 Q、K、V 计算注意力。局部扫描可按与计算块对齐的分区并行执行。<br>Llama-3.1-8B-Instruct 在 128K 下，评分流程相对 XAttention 缩短 38%。另在四张 H100、512K 下，预填充速度约为采用 FlashAttention-2 的 PyTorch 全注意力基线的 3.3 倍。 |
+| 2026-11 | <a name="ax2611-32969"></a>[Eliciting Recall](papers/README.md#ax2611-32969)<br>[arXiv 2611.32969](https://arxiv.org/abs/2611.32969) | 作者从普通预测位置中分离出需要回想罕见二元组的位置。在约 340M 参数、15B 训练词元实验中，这些位置只占约 1.7%。间隔至少 512 时，KDA 相对 softmax 的平均损失多出 0.33 nat。<br>保持架构、训练词元数和步数固定，增加句子重复或提高相关位置的损失权重，都能改善回忆任务，常规语言建模略有代价。训练信号会影响模型能用上多少记忆容量（[表 1](https://arxiv.org/pdf/2611.32969v1#page=4)）。 |
+| 2026-11 | [Native Compressed Attention / NCA](papers/README.md#ax2612-00550)<br>[arXiv 2612.00550](https://arxiv.org/abs/2612.00550) | NCA 在块内保留高分词元作为锚点，将其余内容合成摘要，再按各头对压缩的敏感度分配锚点。三个 4B 模型各训练 2,000 步，新增参数占 0.2%–1.4%。<br>在 Qwen3.5-4B、四倍压缩下，NCA 与均匀变体 uNCA 的 RULER 分别为 95.35、92.31，LongBench 分别为 51.34、51.79。同一压缩率下，两项任务对非均匀分配的反应不同（[表 3](https://arxiv.org/pdf/2612.00550v1#page=11)）。 |
 
 **答案由 KV 携带，递推层还做了什么？** 在 How Linear Attention Remembers 的受控混合 GDN 实验中，替换 KV 恢复了超过 99% 的供体效应，这个比例衡量替换状态引起的答案变化。Who Asks, Who Answers 干预 Qwen3.5-9B 的特定读取头，移除上游递推块影响后，重算 Q 使目标选择性从 5.45 降至 1.36，只重算 K 时为 4.80。两组实验分别定位了答案的载体和构造查询的路径。[状态替换图 6](https://arxiv.org/pdf/2609.33093v1#page=7) · [查询干预图 4](https://arxiv.org/pdf/2611.01909v1#page=7)
 
@@ -562,22 +610,24 @@ NHA 把长期槽位与短期原词放进同一次归一化，NAtS-L 则先决定
 
 #### 12 月 · 从稀疏率走向误差、召回与端到端成本
 
-只知道留下了多少 KV，还无法判断答案会怎样变化。可以进一步测入选位置覆盖的概率、压缩后输出的失真、长距离证据恢复的预测收益，最后把筛选和补算的时间计入完整执行成本。
+[理论容量](#ax2612-03155) 衡量给定读出标准下能构造多少条关联，[训练干预](#ax2611-32969) 测模型实际学会利用多少记忆。部署时还需检查保留的 KV 覆盖多少概率、压缩造成多大输出失真、远距离证据能恢复多少预测收益，并把筛选和补算计入总耗时。
 
 | 时间 | 论文与出处 | 研究问题、方法与主要发现 |
 | --- | --- | --- |
-| 2026-12 | [递推层与全局层的分工](papers/README.md#ax2612-01267)<br>[arXiv 2612.01267](https://arxiv.org/abs/2612.01267) | 用反事实干预拆开上下文传递与目标匹配两步。受测混合模型中，局部移位和递推状态帮助拼出目标键，全局注意力完成匹配和复制。作者还检查了训练捷径与中间状态压缩的影响。 |
-| 2026-12 | [Linear Attention Has Superlinear Capacity](papers/README.md#ax2612-03155)<br>[arXiv 2612.03155](https://arxiv.org/abs/2612.03155) | 在键值外积累加、表示可设计的理论条件下，区分精确向量重建、近似重建和候选辨识。等维情形下精确重建容量受维数限制，后两种任务却可构造出超线性容量，结论依赖读出标准。 |
-| 2026-12 | [MiniMax Sparse Attention 2 / MSA2](papers/README.md#ax2612-07395)<br>[arXiv 2612.07395](https://arxiv.org/abs/2612.07395) | 主分支通过共享 KV、扩大查询并行度来提高硬件利用率，索引分支以多头分数最大值筛块，并学习压缩索引键。提前两层启动部分索引与加载，让筛选、搬运和主计算重叠。 |
-| 2026-12 | [Depth Hybrid Attention](papers/README.md#ax2612-09634)<br>[arXiv 2612.09634](https://arxiv.org/abs/2612.09634) | 在沿时间读取之前，先沿网络深度聚合早期层的表示。按注意力类型分开保存跨层信息，再为不同分支设计路由，让混合模型复用较浅层的特征，并控制新增的时间维缓存开销。 |
-| 2026-12 | [What Exact Recall Costs](papers/README.md#ax2612-13325)<br>[arXiv 2612.13325](https://arxiv.org/abs/2612.13325) | 比较精确匹配重复文本与找回少数高分远端键能恢复多少预测收益。以 Gemma-3-1B 为例，精确重复匹配在散文和代码上分别恢复 12% 和 38% 的远程收益，专门的精确键值题则呈现不同规律。 |
-| 2026-12 · 会 | <a name="neurips2026-149260"></a>[STILL](papers/README.md#neurips2026-149260)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/149260) | 从滑窗内部的计算估计每个 token 的显著性，显著位置交给稀疏 softmax，其余内容由线性分支汇总。为转换已有模型设计层内路由，使远处的关键位置也能得到逐词读取的机会。 |
-| 2026-12 · 会 | <a name="neurips2026-150772"></a>[Delta 规则的三角矩阵求逆](papers/README.md#neurips2026-150772)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/150772) | 研究 delta 规则分块并行时需要求逆的三角矩阵，比较直接法和迭代法如何累积舍入误差。结合低精度矩阵乘的执行特性，检验局部数值误差怎样影响完整模型的准确率和训练速度。 |
-| 2026-12 · 会 | <a name="neurips2026-153808"></a>[KV 压缩与输出失真最小化](papers/README.md#neurips2026-153808)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/153808) | 在统一的平均位宽预算下，用一阶扰动分析估计压缩每条 KV 对注意力输出的影响。把 0 bit 视作驱逐，让删除、低比特保存和高精度保留三种选择能够共同优化。 |
-| 2026-12 · 会 | <a name="neurips2026-154073"></a>[Exact Flow Linear Attention](papers/README.md#neurips2026-154073)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/154073) | 将通常的 delta 更新解释为连续动力系统的一步显式欧拉近似，利用秩一结构求出闭式演化。由此消除这一步的离散化误差，同时保留原有参数量、线性时间和分块并行形式。 |
-| 2026-12 · 会 | <a name="neurips2026-154292"></a>[Bidirectional Sparse Attention / BSA](papers/README.md#neurips2026-154292)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/154292) | 视频扩散训练中，同时跳过局部冗余查询、按每个查询的统计阈值选择键值块，再补齐缺失的输出位置。配套前向和反向内核，并分别测量注意力算子和包含优化器的完整训练步。 |
-| 2026-12 · 会 | <a name="neurips2026-155083"></a>[Coverage-Verified Sparse Attention / CVSA](papers/README.md#neurips2026-155083)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/155083) | 先做一次稀疏读取，再检查入选位置覆盖了多少 softmax 概率。覆盖充分的头直接接受结果，覆盖不足的头才补算，并用覆盖率合并修正结果，让选择错误有机会在同一解码步得到纠正。 |
-| 2026-12 · 会 | <a name="neurips2026-155984"></a>[Tree RoPE](papers/README.md#neurips2026-155984)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/155984) | 将绝对位置拆解成多个尺度的分量，组合它们产生旋转位置编码，再用位置偏移训练扩展模型见过的相位范围。论文从头训练模型，分别用长文困惑度和密钥查找检验远距离区分能力。 |
+| 2026-12 | [递推层与全局层的分工](papers/README.md#ax2612-01267)<br>[arXiv 2612.01267](https://arxiv.org/abs/2612.01267) | 作者在受控混合模型和 Qwen3.5 上干预局部移位与递推状态，发现它们帮助把前文线索拼成目标键，再由全局注意力匹配和复制。去除残差流的共享均值还能减小键和递推状态的偏移。<br>配套压缩实验把递推状态从 48.0 MiB 减至 12.4 MiB。固定输入下，Qwen3.5-4B 和 9B 与原模型的下一词首选一致率分别为 98.78% 和 98.80%，衡量的是单步预测。 |
+| 2026-12 | <a name="ax2612-03155"></a>[Linear Attention Has Superlinear Capacity](papers/README.md#ax2612-03155)<br>[arXiv 2612.03155](https://arxiv.org/abs/2612.03155) | 对累加键值外积的线性注意力，作者允许设计表示，但要求同一套表示适用于所有键值配对。键和值都是 d 维时，精确重建完整向量的容量为 d。<br>若允许容差内重建，或只要求正确候选距离最近，论文分别给出 $\Omega(d^{5/4})$ 和 $\Omega(d^{3/2})$ 的容量下界。这些是特定表示的构造结果，预训练能否学到相应编码仍需实验验证。 |
+| 2026-12 | <a name="ax2612-07395"></a>[MiniMax Sparse Attention 2 / MSA2](papers/README.md#ax2612-07395)<br>[arXiv 2612.07395](https://arxiv.org/abs/2612.07395) | MSA2 主分支采用共享 KV 的 MQA，增加查询头和头维度以提高计算利用率。索引分支取多头分数的最大值筛块，学习压缩索引键，并提前两层启动部分筛选和加载，让访存与主计算重叠。<br>部署在 MiniMax-M4 后，每层每词元 KV 缓存降至 M3 的四分之一。论文还分别测量 FP8 稀疏算子的吞吐和整个预填充阶段的耗时，以定位剩余的索引开销。 |
+| 2026-12 | [Depth Hybrid Attention](papers/README.md#ax2612-09634)<br>[arXiv 2612.09634](https://arxiv.org/abs/2612.09634) | 混合模型中，全注意力层和递推层保存历史的方式不同。DHA 在沿时间读取之前，先按注意力类型把浅层特征分组保存，再为各类层分别设计跨层路由，选择当前词元要复用的早期表示。<br>这种设计增加了同一位置能访问的网络深度，同时控制沿时间增长的缓存。作者在多种混合骨干上，用短文和长文基准分别与全注意力、常规混合架构对照。 |
+| 2026-12 | <a name="ax2612-13325"></a>[What Exact Recall Costs](papers/README.md#ax2612-13325)<br>[arXiv 2612.13325](https://arxiv.org/abs/2612.13325) | 作者限制 Gemma-3-1B 的四个全局层只看起始词和最近 1,024 个位置，用相对全文增加的损失衡量远程信息的价值。在每份 16,384 词元的教育网页和 Python 文本上，精确重复匹配分别恢复 12% 和 38% 的远程收益。<br>若先给全部远端键打分，再让每头保留最高的 128 个，恢复比例达 96% 和 99%。后者先支付了全量打分成本，用来诊断理想选择能找回多少信息（[实验设置与结果](https://arxiv.org/pdf/2612.13325v1#page=3)）。 |
+| 2026-12 · 会 | <a name="neurips2026-149260"></a>[STILL](papers/README.md#neurips2026-149260)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/149260) | STILL 利用滑窗内的注意力计算估计词元的全局显著性，把重要位置留下供稀疏 softmax 精读，其余内容交给线性分支汇总，适合转换已有预训练模型。<br>为减轻转换带来的特征变化，NP-Map 分开处理向量方向和长度，再把预训练表示的范数补回。训练和推理都采用分块并行与延迟选择，实验分别检查常识推理和长文检索。 |
+| 2026-12 · 会 | <a name="neurips2026-150772"></a>[Delta 规则的三角矩阵求逆](papers/README.md#neurips2026-150772)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/150772) | 把一段有先后依赖的 delta 更新改成并行矩阵乘时，需要处理块内三角矩阵的逆。论文比较直接法和迭代法，逐项分析矩阵乘数量、舍入误差累积及低精度执行时的稳定性。<br>在 NPU 上，作者报告三角求逆子程序相对 SGLang 实现最高加速 4.3 倍，并另测整层性能和端到端模型精度。求逆在层内的耗时占比决定总体收益。 |
+| 2026-12 · 会 | <a name="neurips2026-153808"></a>[KV 压缩与输出失真最小化](papers/README.md#neurips2026-153808)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/153808) | ODM-KV 用一阶扰动估计每条 KV 压缩后会引起多大的注意力输出变化，在平均位宽预算内按位置分配精度。分配 0 bit 就相当于驱逐，删除和量化可以联合优化。<br>在 Llama-3.1-8B-Instruct 与 Qwen3-8B 的 LongBench、RULER 评测中，平均 2 bit 的成绩接近统一 4 bit。平均降至 1 bit 时，相对统一量化和直接驱逐的优势更明显。 |
+| 2026-12 · 会 | <a name="neurips2026-154073"></a>[Exact Flow Linear Attention](papers/README.md#neurips2026-154073)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/154073) | 常见 delta 更新可看成连续写入动力学的一步显式欧拉近似。Exact Flow 利用秩一结构直接求出这段动力学的闭式解，消除该步的离散化误差，同时保持参数量、线性时间和分块并行形式。<br>作者用受扰动和高能量输入测试数值稳定性，再在语言建模与 MAD 合成任务上对照欧拉更新和状态空间模型。这里精确求解的是给定的连续更新方程。 |
+| 2026-12 · 会 | <a name="neurips2026-154292"></a>[Bidirectional Sparse Attention / BSA](papers/README.md#neurips2026-154292)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/154292) | 视频扩散训练中，BSA 跳过局部冗余查询，按每个查询的统计阈值选 KV 块，再填回缺失的输出位置。配套 Triton 内核同时支持前向和反向传播。<br>Wan2.1-1.3B、153,600 词元下，注意力算子加速 17.79 倍。另一组单张 H100 80GB 实验计入筛选、填回、反向和优化器后，一步由 10.40 秒缩至 1.68 秒，约 6.20 倍。VBench 总分为 81.36，全注意力为 81.43。 |
+| 2026-12 · 会 | <a name="neurips2026-155083"></a>[Coverage-Verified Sparse Attention / CVSA](papers/README.md#neurips2026-155083)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/155083) | CVSA 在每次解码中先做一次稀疏读取，再检查入选位置覆盖的 softmax 概率质量。覆盖足够的头直接接受结果，其余头补算遗漏部分，用覆盖率作为混合权重修正输出。<br>作者在 7B 和 70B 模型上测 LongBench，与稠密注意力的差距在 1.13 分内。改变接受阈值时，质量波动为 0.14 分。阈值还决定同一步里需要补算多少个头。 |
+| 2026-12 · 会 | <a name="neurips2026-155984"></a>[Tree RoPE](papers/README.md#neurips2026-155984)<br>[NeurIPS 2026](https://neurips.cc/virtual/2026/poster/155984) | Tree RoPE 把位置拆成多个尺度的分量，组合各分量产生旋转编码，再通过位置偏移训练让模型见到更多相位组合。长文外推可以复用短序列中学过的局部位置关系。<br>1.2B 模型从头以长度 512 训练，32K 困惑度从标准 RoPE 的 4,532.21 降到 149.96。另测口令查找，8K 准确率为 58.4%，16K 为 38.1%。两项指标分别衡量预测和精确查找。 |
+
+<a name="index-cost"></a>
 
 **少读了很多词，时间花到哪里去了？** MSA2 论文在大模型上固定新增 16K token，测量压缩索引键之前的预填充时间。已有历史从 64K 增至 1008K 时，索引器耗时从 27.5 ms 增至 268.3 ms，占比从 16.6% 升到 66.0%。如果索引耗时固定，即便省去全部其他计算，总耗时也最多减少约 34%。这解释了论文为何还要压缩索引键并提前启动筛选。[论文表 6](https://arxiv.org/pdf/2612.07395v1#page=18) · [分阶段计时](reviews/causal-attention/evidence.md)
 
