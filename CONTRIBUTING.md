@@ -30,3 +30,20 @@
 ## 提交前
 
 用相对路径连接仓库内文档。检查本次差异，保留并行任务的修改。公开笔记仅引用可公开的材料，论文原件、模型权重、缓存、个人路径、凭据和私有实验资料留在本地。
+
+<a name="catalog"></a>
+
+## 维护论文总表
+
+[总表](papers/README.md)和 [BibTeX](papers/attention.bib) 由 [catalog.csv](papers/catalog.csv) 生成。各专题保留自己的观点、公式与阅读版本。总表以独立作品为单位，收录论文和技术报告。代码、模型卡与配置文件在对应专题维护。
+
+1. 先按 arXiv 基础编号、DOI、题名和作者查重。遇到同一作品的修订稿、会议版或改题，核对作者和内容后更新原行。保留 `key`，它同时用作 BibTeX 引用键和 Markdown 锚点。
+2. 新条目填写 `group` 与 `topic`（方向代号与中文名）、`label`（简称）、`focus`（具体机制或研究问题）、`year`（arXiv 初次提交年，其他来源用所引版本年份）、`title` 和 `authors`。多位作者按原顺序用 ` and ` 分隔。一个方向可有多条阅读路线。
+3. `url` 优先填出版页或会议页，`arxiv` 填去掉版本的编号。`kind` 可用 `misc`、`inproceedings`、`article` 或 `techreport`。核定正式出处后填 `venue` 与 `pub_year`，按来源补 `doi`、`volume`、`issue`、`pages` 和 `openreview`。BibTeX 优先使用出版年份。仅列 arXiv 代表本表所用的来源，论文录用情况以会议或期刊记录为准。
+4. 关联已有笔记时，`routes` 是空格分隔的架构路线号，`note` 是精读号，`conference` 对应主会专题的 `paper-` 后缀，`supplement` 对应补充路线锚点。因果专题用 `causal=yes` 关联同名锚点，`reading_url` 记录其选用的 arXiv 版本。CSV 中的 `01` 等编号请保留前导零。
+5. 在仓库根目录运行下列命令。生成和校验只使用 Python 标准库。第一条重建两份文件，第二条只读检查题录、专题链接和生成结果。
+
+```sh
+python papers/build.py
+python papers/build.py --check
+```

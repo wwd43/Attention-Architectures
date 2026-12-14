@@ -1,5 +1,7 @@
 # 自回归语言模型中的注意力架构
 
+[全仓论文总表](../../papers/README.md) · [跨层共享的机制对照](../attention-history/extensions.md#sharing) · [BibTeX 引用库](../../papers/attention.bib)
+
 **2026 年 12 月 14 日 · 第一版**
 
 [76 篇论文索引](papers.md) · [11 组关键证据](evidence.md) · [13 份模型配置](models.md) · [待检验问题](questions.md) · [检索方法](method.md)

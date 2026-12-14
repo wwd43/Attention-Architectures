@@ -1,5 +1,7 @@
 # Attention-Architectures · 注意力架构发展史
 
+**[全仓论文总表 · 215 篇](papers/README.md)** · [按 17 个方向查找](papers/README.md#topics) · [CSV 题录](papers/catalog.csv) · [BibTeX 引用库](papers/attention.bib)
+
 [十年发展树](#tree) · [长上下文的技术分支](#long-context) · [线性记忆的五步演进](#delta) · [模型如何组合这些机制](#models) · [2026 年研究热点](#frontiers) · [论文与专题](#library)
 
 把整句信息挤进一个向量，译到后半句时，模型还能找回开头的词吗？2014 年，Bahdanau 等让解码器每生成一个词，都能回看源句的各个位置。十多年后，面对几十万 token 的上下文，研究者又开始压缩历史。这次，模型可以把一部分信息写进状态，同时保留一些位置，等问题出现后再去查。[早期对齐](reviews/attention-history/history.md#note-02) · [混合注意力](reviews/attention-history/lineages.md#route-17)
@@ -122,7 +124,7 @@ $$
 
 ## 2026 年主会在追问什么？
 
-从 ICLR、ICML、NeurIPS、ACL、CVPR 的 27 篇代表作中，可以看到几个更具体的问题。稀疏检索开始核算漏选的代价，线性记忆细化到每次擦写，混合架构把选择从层推进到单个 token。[2026 年主会专题](reviews/attention-history/venues-2026.md)
+从 ICLR、ICML、NeurIPS、ACL、CVPR 的 29 篇代表作中，可以看到几个更具体的问题。稀疏检索开始核算漏选的代价，线性记忆细化到每次擦写，混合架构把选择从层推进到单个 token。[2026 年主会专题](reviews/attention-history/venues-2026.md)
 
 | 研究方向 | 从已有方法延伸出的具体问题 | 代表工作 |
 | --- | --- | --- |
@@ -148,14 +150,23 @@ $$
 
 ## 论文与专题
 
+两份专题索引分别收录 151 篇和 76 篇，其中 37 篇重合。合并后有 190 篇，再补入 25 篇原始工作。每篇在总表中占一行，题名链接指向原文或已核对的出版页，右栏可以跳到对应笔记。[统一索引](papers/README.md) · [补充路线](reviews/attention-history/extensions.md)
+
+| 顺着一个问题读 | 从早期工作到近期研究 |
+| --- | --- |
+| 怎样学会修改一条记忆 | [1992 年快权重](papers/README.md#schmidhuber1992) ⇢ [Delta 写入](papers/README.md#ax2102-11174) → [Gated DeltaNet](papers/README.md#ax2412-06464) → [KDA](papers/README.md#ax2510-26692) → [擦写解耦](papers/README.md#ax2605-22791) |
+| 多层解码时，哪些东西可以共用 | [按头共享](papers/README.md#cache) ⇢ [跨层共享 KV](reviews/attention-history/extensions.md#sharing) ⇢ [复用位置或索引表示](papers/README.md#sharing) |
+| 如何判断一个头对答案的作用 | [替代分布与删除干预](reviews/attention-history/extensions.md#explain) ⇢ [头剪枝与归纳头](reviews/attention-history/extensions.md#heads) ⇢ [混合层中的查询干预](papers/README.md#ax2611-01909) |
+| 长度翻倍后，答案还找得到吗 | [证据位置](papers/README.md#ax2307-03172) ⇢ [复制与检索](papers/README.md#eval) ⇢ [双语长文理解](reviews/attention-history/extensions.md#eval) |
+
 | 想查什么 | 入口 |
 | --- | --- |
 | 一篇论文何时提出，原文在哪里 | [发展史专题](reviews/attention-history/README.md) · [151 项论文与技术报告](reviews/attention-history/papers.md) · [46 篇精读](reviews/attention-history/history.md) |
 | 自回归模型如何存、查、改写历史 | [因果注意力综述](reviews/causal-attention/README.md) · [按路线查论文](reviews/causal-attention/papers.md) · [检索与取样](reviews/causal-attention/method.md) |
 | 哪些结论有实验和代码支持 | [关键对照实验](reviews/causal-attention/evidence.md) · [公开模型配置](reviews/causal-attention/models.md) · [待验证问题](reviews/causal-attention/questions.md) |
 
-发展图保留 2026 年 11 月的资料快照。论文索引、会议专题和模型配置核对至 2026 年 12 月 14 日。各专题独立收录文献，同一篇论文可能出现在多个专题。
+发展图保留 2026 年 11 月的资料快照。论文索引、会议专题和模型配置核对至 2026 年 12 月 14 日。各专题保留各自的阅读版本。总表按作品去重，首发年与会议年分列。
 
 ## 协作
 
-新增内容可放入 `reviews/<topic>/`，在对应专题的 README 添加链接。新专题在上表登记一行即可。[贡献指南](CONTRIBUTING.md)
+新增内容可放入 `reviews/<topic>/`，在对应专题的 README 添加链接。新专题在上表登记一行，新增论文可按贡献指南同步到总表。[贡献指南](CONTRIBUTING.md)

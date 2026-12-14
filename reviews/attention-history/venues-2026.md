@@ -1,8 +1,8 @@
 # 2026 年五场主会的 Attention 研究
 
-[专题首页](README.md) · [发展史](history.md) · [架构谱系](lineages.md) · **2026 年主会** · [论文索引](papers.md)
+[全仓论文总表](../../papers/README.md) · [专题首页](README.md) · [发展史](history.md) · [架构谱系](lineages.md) · **2026 年主会** · [论文索引](papers.md)
 
-按研究问题选取 27 篇主会论文，核对日期为 2026 年 12 月 14 日。会议届次与论文首次公开年份各自记录。例如 Log-Linear Attention 于 2025 年公开，进入 ICLR 2026。各条机制依据会议摘要归纳，每节开头给出阅读和比较时可用的问题。
+按研究问题选取 29 篇主会论文，核对日期为 2026 年 12 月 14 日。会议届次与论文首次公开年份各自记录。例如 Log-Linear Attention 于 2025 年公开，进入 ICLR 2026。各条机制依据会议摘要归纳，每节开头给出阅读和比较时可用的问题。
 
 [稀疏检索与误差控制](#sparse) · [KV 缓存与精度分配](#cache) · [线性注意力的记忆容量与写入规则](#memory) · [混合架构怎样选择精读位置](#hybrid) · [长度外推与证据定位](#length) · [注意力汇聚与门控](#sinks) · [算子实现与数值稳定性](#systems) · [视频扩散的时空稀疏性](#video)
 
@@ -65,6 +65,18 @@ KVTC 对可复用的缓存依次做 PCA 去相关、自适应量化和熵编码�
 ## 线性注意力的记忆容量与写入规则
 
 同一 key 被重复修改时，先看旧值怎样擦除。大量不同 key 竞争状态时，再看状态容量。模型宽度相同仍可能拥有不同的记忆字节数。 [对应发展路线](lineages.md#route-12)
+
+<a name="paper-10011646"></a>
+
+**ICLR · [MoM: Linear Sequence Modeling with Mixture-of-Memories](https://iclr.cc/virtual/2026/poster/10011646)** · [OpenReview](https://openreview.net/forum?id=3PdOq8Rgue)
+
+MoM 让路由网络把词元分配到多份独立的记忆中。比较固定单状态与多状态时，既要算每步更新了多少状态，也要算所有状态合计占用多少字节。[2025 年首发稿与精读](history.md#note-37)
+
+<a name="paper-10010352"></a>
+
+**ICLR · [Mamba-3: Improved Sequence Modeling using State Space Principles](https://iclr.cc/virtual/2026/poster/10010352)** · [OpenReview](https://openreview.net/forum?id=HwCvaJOiCj)
+
+Mamba-3 从状态空间模型出发，结合离散化改进、复数状态和多输入多输出递推，研究状态跟踪与推理效率。它为线性注意力提供了另一类递推基线。比较时可以固定状态字节数，分别测跟踪和精确查找。[状态空间模型与注意力的联系](lineages.md#route-16)
 
 <a name="paper-10007581"></a>
 

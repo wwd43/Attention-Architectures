@@ -1,8 +1,10 @@
 # Attention 论文与技术报告索引
 
+[全仓统一题录与交叉索引](../../papers/README.md) · [快权重、可解释性、跨层共享与评测补充](extensions.md) · [BibTeX 引用库](../../papers/attention.bib)
+
 [专题首页](README.md) · [发展史](history.md) · [架构谱系](lineages.md) · [2026 年主会](venues-2026.md) · **论文索引**
 
-本专题共 151 项独立文献。前半部分按首发时间收录 125 个 arXiv 编号和 GPT 原始报告。后半部分补充 2026 年主会的 25 篇工作。另有两篇同时出现在首发索引和会议专题中，沿用同一条目。与其他专题的交叉引用仅在本专题内去重。
+本专题共 151 项独立文献。前半部分按首发时间收录 125 个 arXiv 编号和 GPT 原始报告。后半部分补充 2026 年主会的 25 篇工作。另有四篇同时出现在首发索引和会议专题中，沿用同一条目。跨专题的完整记录见[全仓总表](../../papers/README.md)。
 
 题录核对日期为 2026 年 12 月 14 日。标题链接指向原文或版本页，作者栏列第一作者或团队。精读链接定位到实际使用的版本与关键页。SPARE 等论文有过改题，索引保留核对日的题名。
 
@@ -204,7 +206,7 @@
 | 2025-02-14 | [DeltaProduct: Improving State-Tracking in Linear RNNs via Householder Products](https://arxiv.org/abs/2502.10297)<br>Julien Siems 等 · 2502.10297 | [多状态](lineages.md#route-14) |
 | 2025-02-16 | [Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention](https://arxiv.org/abs/2502.11089)<br>Jingyang Yuan 等 · 2502.11089 | [稀疏检索](lineages.md#route-07) · [推理稀疏](lineages.md#route-30) · [精读 35](history.md#note-35) |
 | 2025-02-18 | [MoBA: Mixture of Block Attention for Long-Context LLMs](https://arxiv.org/abs/2502.13189)<br>Enzhe Lu 等 · 2502.13189 | [内容路由](lineages.md#route-06) · [精读 36](history.md#note-36) |
-| 2025-02-19 | [MoM: Linear Sequence Modeling with Mixture-of-Memories](https://arxiv.org/abs/2502.13685)<br>Jusen Du 等 · 2502.13685 | [多状态](lineages.md#route-14) · [精读 37](history.md#note-37) |
+| 2025-02-19 | [MoM: Linear Sequence Modeling with Mixture-of-Memories](https://arxiv.org/abs/2502.13685)<br>Jusen Du 等 · 2502.13685 | [多状态](lineages.md#route-14) · [精读 37](history.md#note-37) · [ICLR 2026](venues-2026.md#paper-10011646) |
 | 2025-02-28 | [FlexPrefill: A Context-Aware Sparse Attention Mechanism for Efficient Long-Sequence Inference](https://arxiv.org/abs/2502.20766)<br>Xunhao Lai 等 · 2502.20766 | [推理稀疏](lineages.md#route-30) |
 | 2025-03-03 | [Forgetting Transformer: Softmax Attention with a Forget Gate](https://arxiv.org/abs/2503.02130)<br>Zhixuan Lin 等 · 2503.02130 | [调权](lineages.md#route-21) |
 | 2025-03-07 | [Linear-MoE: Linear Sequence Modeling Meets Mixture-of-Experts](https://arxiv.org/abs/2503.05447)<br>Weigao Sun 等 · 2503.05447 | [混合骨干](lineages.md#route-17) · [精读 38](history.md#note-38) |
@@ -221,7 +223,7 @@
 | 首次公开 | 原文与署名 | 研究路线与笔记 |
 | --- | --- | --- |
 | 2026-03-05 | [FlashAttention-4: Algorithm and Kernel Pipelining Co-Design for Asymmetric Hardware Scaling](https://arxiv.org/abs/2603.05451)<br>Ted Zadouri 等 · 2603.05451 | [精确内核](lineages.md#route-27) · [精读 28](history.md#note-28) |
-| 2026-03-16 | [Mamba-3: Improved Sequence Modeling using State Space Principles](https://arxiv.org/abs/2603.15569)<br>Aakash Lahoti 等 · 2603.15569 | [SSM / RWKV](lineages.md#route-16) |
+| 2026-03-16 | [Mamba-3: Improved Sequence Modeling using State Space Principles](https://arxiv.org/abs/2603.15569)<br>Aakash Lahoti 等 · 2603.15569 | [SSM / RWKV](lineages.md#route-16) · [ICLR 2026](venues-2026.md#paper-10010352) |
 | 2026-03-16 | [Attention Residuals](https://arxiv.org/abs/2603.15031)<br>Kimi Team 等 · 2603.15031 | [跨层注意力](lineages.md#route-39) |
 | 2026-04-26 | [DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence](https://arxiv.org/abs/2606.19348)<br>DeepSeek-AI 等 · 2606.19348 | [模型组合](lineages.md#route-26) · [精读 41](history.md#note-41) |
 | 2026-05-21 | [Gated DeltaNet-2: Decoupling Erase and Write in Linear Attention](https://arxiv.org/abs/2605.22791)<br>Ali Hatamizadeh 等 · 2605.22791 | [Delta 规则](lineages.md#route-12) · [训练并行](lineages.md#route-18) · [精读 42](history.md#note-42) · [NeurIPS 2026](venues-2026.md#paper-148191) |
@@ -236,7 +238,7 @@
 
 ## 2026 年会议补录
 
-按会议届次列出，仅在会议专题出现的论文可从右侧跳到机制说明。[Log-Linear Attention](#y2025) 和 [Gated DeltaNet-2](#y2026) 见上方首次公开年份。
+按会议届次列出，仅在会议专题出现的论文可从右侧跳到机制说明。MoM 与 Log-Linear Attention 见 [2025 年](#y2025)，Mamba-3 与 Gated DeltaNet-2 见 [2026 年](#y2026)。
 
 | 主会 | 论文原文或会议页 | 机制说明 |
 | --- | --- | --- |
