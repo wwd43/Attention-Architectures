@@ -11,6 +11,7 @@
 | 前沿开放模型实际采用了哪些设计 | [模型配置与实现核对](reviews/causal-attention/models.md) |
 | 如何回到论文原文 | [按路线查论文](reviews/causal-attention/papers.md) · [检索与取样](reviews/causal-attention/method.md) |
 | 哪些问题值得继续验证 | [研究问题与停止条件](reviews/causal-attention/questions.md) |
+| 2013 年以来的注意力机制怎样演进，近期顶会在研究什么 | [发展史与路线图](reviews/attention-history/README.md) · [论文索引](reviews/attention-history/papers.md) · [2026 年主会](reviews/attention-history/venues-2026.md) |
 
 ## 协作
 
