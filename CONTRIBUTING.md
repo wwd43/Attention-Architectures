@@ -38,10 +38,10 @@
 [总表](papers/README.md)和 [BibTeX](papers/attention.bib) 由 [catalog.csv](papers/catalog.csv) 生成。各专题保留自己的观点、公式与阅读版本。总表以独立作品为单位，收录论文和技术报告。代码、模型卡与配置文件在对应专题维护。
 
 1. 先按 arXiv 基础编号、DOI、题名和作者查重。遇到同一作品的修订稿、会议版或改题，核对作者和内容后更新原行。保留 `key`，它同时用作 BibTeX 引用键和 Markdown 锚点。
-2. 新条目填写 `group` 与 `topic`（方向代号与中文名）、`label`（简称）、`focus`（具体机制或研究问题）、`year`（arXiv 初次提交年，其他来源用所引版本年份）、`title` 和 `authors`。多位作者按原顺序用 ` and ` 分隔。一个方向可有多条阅读路线。
-3. `url` 优先填出版页或会议页，`arxiv` 填去掉版本的编号。`kind` 可用 `misc`、`inproceedings`、`article` 或 `techreport`。核定正式出处后填 `venue` 与 `pub_year`，按来源补 `doi`、`volume`、`issue`、`pages` 和 `openreview`。BibTeX 优先使用出版年份。仅列 arXiv 代表本表所用的来源，论文录用情况以会议或期刊记录为准。
+2. 新条目填写 `group` 与 `topic`（方向代号与中文名）、`label`（简称）、`focus`（具体机制或研究问题）、`year` 和 `month`（年表年份与两位月份）、`title` 和 `authors`。多位作者按原顺序用 ` and ` 分隔。`date_source` 默认使用 `arxiv`，按首版提交日期排序。若所引会议更早或只查到刊会、报告日期，填写 `inproceedings`、`article` 或 `techreport`。以原文日期为准，编号前四位有时会跨月或跨年。
+3. `url` 优先填出版页或会议页，`arxiv` 填去掉版本的编号。`kind` 用 `inproceedings` 表示会议论文集（含 Findings），`article` 表示期刊，`techreport` 表示机构或团队报告。这三类都填 `venue` 和 `pub_year`。Workshop 用 `misc`，填写以 ` Workshop` 结尾的会名及年份。仅登记预印本用 `misc`，留空 `venue` 和 `pub_year`。`openreview` 只填论坛链接。按引用版本核对作者顺序、题名、`doi`、`volume`、`issue` 和 `pages`，保留专题精读版本。
 4. 关联已有笔记时，`routes` 是空格分隔的架构路线号，`note` 是精读号，`conference` 对应主会专题的 `paper-` 后缀，`supplement` 对应补充路线锚点。因果专题用 `causal=yes` 关联同名锚点，`reading_url` 记录其选用的 arXiv 版本。CSV 中的 `01` 等编号请保留前导零。
-5. 在仓库根目录运行下列命令。生成和校验只使用 Python 标准库。第一条重建两份文件，第二条只读检查题录、专题链接和生成结果。
+5. 在仓库根目录运行下列命令。生成和校验只使用 Python 标准库。第一条重建总表与引用库。按总表同步首页的来源统计、摘要行和年份索引，更新分支顺序及跨年计数。第二条只读检查题录、专题链接、生成结果及首页的日期和出处。
 
 ```sh
 python papers/build.py

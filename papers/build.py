@@ -4,7 +4,7 @@ import argparse
 import csv
 import re
 import unicodedata
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -29,18 +29,28 @@ TOPIC_QUESTIONS = {
     "structured": "图邻接关系和流式输入怎样限制可见范围？",
 }
 VENUES = {
+    "AAAI": "Proceedings of the AAAI Conference on Artificial Intelligence",
     "ACL": "Proceedings of the Annual Meeting of the Association for Computational Linguistics",
+    "COLM": "Conference on Language Modeling",
     "CVPR": "Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition",
+    "ECCV": "Computer Vision -- ECCV",
     "EMNLP": "Proceedings of the Conference on Empirical Methods in Natural Language Processing",
     "EMNLP-IJCNLP": "Proceedings of EMNLP-IJCNLP",
+    "Findings of EMNLP": "Findings of the Association for Computational Linguistics: EMNLP",
+    "ICCV": "Proceedings of the IEEE/CVF International Conference on Computer Vision",
     "ICLR": "International Conference on Learning Representations",
     "ICML": "Proceedings of the International Conference on Machine Learning",
+    "IEEE TPAMI": "IEEE Transactions on Pattern Analysis and Machine Intelligence",
     "JMLR": "Journal of Machine Learning Research",
+    "MLSys": "Proceedings of Machine Learning and Systems",
     "NAACL": "Proceedings of NAACL-HLT",
     "NeurIPS": "Advances in Neural Information Processing Systems",
+    "SOSP": "Proceedings of the Symposium on Operating Systems Principles",
     "TACL": "Transactions of the Association for Computational Linguistics",
+    "WACV": "Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision",
 }
 VENUE_FIELDS = {"article": "journal", "inproceedings": "booktitle", "techreport": "institution"}
+DATE_LABELS = {"arxiv": "", "article": " · 刊", "inproceedings": " · 会", "techreport": " · 报告"}
 ARXIV_URL = re.compile(r"arxiv\.org/(?:abs|pdf|html)/(\d{4}\.\d{4,5})")
 
 
@@ -57,8 +67,27 @@ def load_records():
                 raise ValueError(f"catalog.csv line {line} requires {field}")
         if topics.setdefault(row["group"], row["topic"]) != row["topic"]:
             raise ValueError(f"Conflicting topic names for {row['group']}")
-        if row["kind"] != "misc" and (row["kind"] not in VENUE_FIELDS or not row["venue"] or not row["pub_year"]):
+        if row["kind"] == "misc":
+            if not row["arxiv"] or (row["venue"] and not row["venue"].endswith(" Workshop")):
+                raise ValueError(f"Check preprint or workshop metadata for {row['key']}")
+        elif row["kind"] not in VENUE_FIELDS or not row["venue"]:
             raise ValueError(f"Check publication metadata for {row['key']}")
+        if row["venue"]:
+            if not re.fullmatch(r"\d{4}", row["pub_year"]):
+                raise ValueError(f"Missing publication year for {row['key']}")
+        elif row["pub_year"] or row["url"] != f"https://arxiv.org/abs/{row['arxiv']}":
+            raise ValueError(f"Inconsistent arXiv source for {row['key']}")
+        if not re.fullmatch(r"0[1-9]|1[0-2]", row["month"]):
+            raise ValueError(f"Invalid month for {row['key']}")
+        if row["date_source"] not in DATE_LABELS:
+            raise ValueError(f"Unknown date source for {row['key']}")
+        if row["date_source"] == "arxiv":
+            if not row["arxiv"]:
+                raise ValueError(f"Missing arXiv ID for {row['key']}")
+        elif row["date_source"] != row["kind"] or row["year"] != row["pub_year"]:
+            raise ValueError(f"Inconsistent date source for {row['key']}")
+        if row["openreview"] and not re.fullmatch(r"https://openreview\.net/forum\?id=[\w-]+", row["openreview"]):
+            raise ValueError(f"Invalid OpenReview forum for {row['key']}")
         if not re.fullmatch(r"[a-z0-9-]+", row["key"]) or not re.fullmatch(r"\d{4}", row["year"]):
             raise ValueError(f"Check key and year on line {line}")
         for field in ("key", "title", "arxiv", "doi", "url", "openreview"):
@@ -112,18 +141,68 @@ def check_references(records):
                 raise ValueError(f"Missing or duplicate target {ref}")
 
 
+def source_label(row):
+    if not row["venue"]:
+        return f"arXiv {row['arxiv']}"
+    label = f"{row['venue']} {row['pub_year']}"
+    return label + " 技术报告" if row["kind"] == "techreport" else label
+
+
+def source_links(row):
+    links = [f"[{source_label(row)}]({row['url']})"]
+    if row["arxiv"] and row["venue"]:
+        url = f"https://arxiv.org/abs/{row['arxiv']}"
+        label = f"arXiv {row['arxiv']}"
+        if url == row["url"]:
+            return f"{source_label(row)} · [{label}]({url})"
+        links.append(f"[{label}]({url})")
+    return " · ".join(links)
+
+
+def source_summary(records):
+    years = defaultdict(list)
+    for row in records:
+        period = row["year"] if row["year"] >= "2023" else "1992–2022"
+        years[period].append(row)
+    counts = Counter(row["kind"] for row in records)
+    formal = counts["inproceedings"] + counts["article"]
+    both = sum(bool(row["arxiv"]) for row in records if row["kind"] in ("inproceedings", "article"))
+    lines = [f"**{formal} 篇有会议或期刊出处**（{formal / len(records):.1%}），其中 {both} 篇也有 arXiv 版本。"
+             "同一工作只计一次。", "",
+             "| 年表分组 | 会议论文 | 期刊 | Workshop | 技术报告 | 仅登记 arXiv | 合计 |",
+             "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
+    for period, items in [*sorted(years.items()), ("合计", records)]:
+        totals = Counter(row["kind"] for row in items)
+        workshops = sum(row["venue"].endswith(" Workshop") for row in items)
+        lines.append(f"| {period} | {totals['inproceedings']} | {totals['article']} | {workshops} | "
+                     f"{totals['techreport']} | {totals['misc'] - workshops} | {len(items)} |")
+    return "\n".join(lines)
+
+
+def check_homepage(records):
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    if source_summary(records) not in text:
+        raise ValueError("Update the source counts in README.md using papers/README.md")
+    for row in records:
+        key = row["key"]
+        prefix = f'| {row["year"]}-{row["month"]}{DATE_LABELS[row["date_source"]]} | <a name="{key}"></a>'
+        suffix = f"](papers/README.md#{key})<br>{source_links(row)} | "
+        if text.count(prefix) != 1 or text.count(suffix) != 1:
+            raise ValueError(f"Check date or source links for {key} in README.md")
+
+
 def markdown_row(row):
     author, *others = row["authors"].split(" and ")
     if others:
         author += " 等"
-    source = f"{row['venue']} {row['pub_year']}" if row["venue"] else f"arXiv {row['arxiv']}"
-    links = [source]
+    links = [source_label(row)]
     if row["arxiv"] and row["venue"]:
-        links.append(f"[{row['arxiv']}](https://arxiv.org/abs/{row['arxiv']})")
-    if row["openreview"]:
+        links.append(f"[arXiv {row['arxiv']}](https://arxiv.org/abs/{row['arxiv']})")
+    if row["openreview"] and row["openreview"] != row["url"]:
         links.append(f"[OpenReview]({row['openreview']})")
     refs = [f"[{label}](../reviews/{path})" for label, path in notes(row)]
-    return (f'| <a name="{row["key"]}"></a>{row["year"]}<br>**{row["label"]}** '
+    date = f"{row['year']}-{row['month']}{DATE_LABELS[row['date_source']]}"
+    return (f'| <a name="{row["key"]}"></a>{date}<br>**{row["label"]}** '
             f"| [{row['title']}]({row['url']})<br>{author} · {' · '.join(links)} "
             f"| {row['focus']}<br>{' · '.join(refs)} |")
 
@@ -137,8 +216,11 @@ def markdown(records):
              "[按年查发展史](../reviews/attention-history/papers.md) · [按实验查因果注意力](../reviews/causal-attention/papers.md)", "",
              f"共 **{len(records)} 篇**论文与技术报告，分为 **{len(groups)} 个方向**。每篇选一个主方向，相关路线和原文定位可交叉查阅。"
              "页内搜索支持方法简称、原题、首位作者与 arXiv 编号。", "",
-             "左列年份优先取 arXiv 首次提交年，其他条目采用所引报告或出版物的年份。题名链接优先指向已核对的出版页或会议页，"
-             "下方另列会议届次和预印本。只列 arXiv 的条目可通过编号继续查找出版信息。", "",
+             '<a name="sources"></a>', "", "## 文献来源", "", source_summary(records), "",
+             "按年表年月分组。左列默认用 arXiv 首次提交月，「会」「刊」「报告」标出采用的会议、期刊或报告月份。"
+             "题名链接指向引用版本，BibTeX 采用该版本的署名和年份。", "",
+             "会议论文含主会和 Findings，以会议名单或论文集为准，Workshop 单列。仅登记 arXiv 表示当前题录只引用预印本，后续录用或出版情况待核实。"
+             "[排序与版本示例](../README.md#sources)", "",
              "[怎样维护与去重](../CONTRIBUTING.md#catalog) · [七条补充路线](../reviews/attention-history/extensions.md) · "
              "[2026 主会选读](../reviews/attention-history/venues-2026.md)", "", '<a name="topics"></a>', "",
              "## 按问题检索", "", "| 方向 | 篇数 | 研究问题 |", "| --- | ---: | --- |"]
@@ -147,8 +229,8 @@ def markdown(records):
         lines.append(f"| [{items[0]['topic']}](#{group}) | {len(items)} | {question} |")
     for group, items in groups.items():
         lines.extend(["", f'<a name="{group}"></a>', "", f"## {items[0]['topic']}（{len(items)}）", "",
-                      "| 年份与方法 | 题名、作者与来源 | 研究内容与笔记 |", "| --- | --- | --- |"])
-        lines.extend(markdown_row(row) for row in sorted(items, key=lambda r: (r["year"], r["arxiv"] or "z", r["key"])))
+                      "| 时间与方法 | 题名、作者与来源 | 研究内容与笔记 |", "| --- | --- | --- |"])
+        lines.extend(markdown_row(row) for row in sorted(items, key=lambda r: (r["year"], r["month"], r["key"])))
         lines.extend(["", "[返回方向列表](#topics)"])
     return "\n".join(lines) + "\n"
 
@@ -161,6 +243,8 @@ def bibtex(row):
     fields = {"title": "{" + title + "}", "author": " and ".join(authors), "year": row["pub_year"] or row["year"]}
     if row["kind"] in VENUE_FIELDS:
         fields[VENUE_FIELDS[row["kind"]]] = VENUES.get(row["venue"], row["venue"])
+    elif row["venue"]:
+        fields["howpublished"] = row["venue"]
     if "proceedings.mlr.press/" in row["url"]:
         fields["series"] = "Proceedings of Machine Learning Research"
     fields.update(volume=row["volume"], number=row["issue"], pages=row["pages"].replace("-", "--"), doi=row["doi"])
@@ -190,6 +274,8 @@ def main():
         if args.check:
             raise SystemExit(f"Out of date: {filename}. Run python papers/build.py")
         path.write_bytes(content.encode("utf-8"))
+    if args.check:
+        check_homepage(records)
     print(f"Verified {len(records)} papers, Markdown and BibTeX.")
 
 

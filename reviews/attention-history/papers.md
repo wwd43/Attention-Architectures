@@ -4,9 +4,9 @@
 
 [专题首页](README.md) · [发展史](history.md) · [架构谱系](lineages.md) · [2026 年主会](venues-2026.md) · **论文索引**
 
-本专题共 151 项独立文献。前半部分按首发时间收录 125 个 arXiv 编号和 GPT 原始报告。后半部分补充 2026 年主会的 25 篇工作。另有四篇同时出现在首发索引和会议专题中，沿用同一条目。跨专题的完整记录见[全仓总表](../../papers/README.md)。
+本专题共 151 项独立文献。前半部分按首次提交日期收录 125 个 arXiv 编号和 GPT 原始报告。后半部分按研究问题补录 25 篇 2026 年主会论文，其中 19 篇附 arXiv 首版年月。另有四篇同时出现在前半部分和会议专题中，沿用同一条目。跨专题的完整记录见[全仓总表](../../papers/README.md)。
 
-题录核对日期为 2026 年 12 月 14 日。标题链接指向原文或版本页，作者栏列第一作者或团队。精读链接定位到实际使用的版本与关键页。SPARE 等论文有过改题，索引保留核对日的题名。
+题录核对日期为 2026 年 12 月 15 日。标题链接指向原文或版本页，作者栏列第一作者或团队。精读链接定位到实际使用的版本与关键页。SPARE 等论文有过改题，索引保留核对日的题名。
 
 [2013](#y2013) · [2014](#y2014) · [2015](#y2015) · [2016](#y2016) · [2017](#y2017) · [2018](#y2018) · [2019](#y2019) · [2020](#y2020) · [2021](#y2021) · [2022](#y2022) · [2023](#y2023) · [2024](#y2024) · [2025](#y2025) · [2026](#y2026) · [会议补录](#additional)
 
@@ -238,32 +238,32 @@
 
 ## 2026 年会议补录
 
-按会议届次列出，仅在会议专题出现的论文可从右侧跳到机制说明。MoM 与 Log-Linear Attention 见 [2025 年](#y2025)，Mamba-3 与 Gated DeltaNet-2 见 [2026 年](#y2026)。
+按会议届次列出，右列链接到机制说明。MoM 与 Log-Linear Attention 见 [2025 年](#y2025)，Mamba-3 与 Gated DeltaNet-2 见 [2026 年](#y2026)。
 
 | 主会 | 论文原文或会议页 | 机制说明 |
 | --- | --- | --- |
-| ICML | [Scout Before You Attend: Sketch-and-Walk Sparse Attention for Efficient LLM Inference](https://icml.cc/virtual/2026/poster/61048) | [稀疏检索与误差控制](venues-2026.md#paper-61048) |
-| ICLR | [vAttention: Verified Sparse Attention via Sampling](https://iclr.cc/virtual/2026/poster/10006397) | [稀疏检索与误差控制](venues-2026.md#paper-10006397) |
-| NeurIPS | [Coverage-Verified Sparse Attention: Closed-Loop Quality Control for Long-Context LLM Decoding](https://neurips.cc/virtual/2026/poster/155083) | [稀疏检索与误差控制](venues-2026.md#paper-155083) |
+| ICML | [Scout Before You Attend: Sketch-and-Walk Sparse Attention for Efficient LLM Inference](https://icml.cc/virtual/2026/poster/61048)<br>[arXiv 首版 2026-02](https://arxiv.org/abs/2602.07397) | [稀疏检索与误差控制](venues-2026.md#paper-61048) |
+| ICLR | [vAttention: Verified Sparse Attention via Sampling](https://iclr.cc/virtual/2026/poster/10006397)<br>[arXiv 首版 2025-10](https://arxiv.org/abs/2510.05688) | [稀疏检索与误差控制](venues-2026.md#paper-10006397) |
+| NeurIPS | [Coverage-Verified Sparse Attention: Closed-Loop Quality Control for Long-Context LLM Decoding](https://neurips.cc/virtual/2026/poster/155083)<br>[arXiv 首版 2026-11](https://arxiv.org/abs/2611.10634) | [稀疏检索与误差控制](venues-2026.md#paper-155083) |
 | ACL | [RoBSA: RoPE-based Blockwise Sparse Multi-head Latent Attention](https://aclanthology.org/2026.acl-long.46/) | [稀疏检索与误差控制](venues-2026.md#paper-acl46) |
-| ICML | [Rethinking KV Cache Eviction via a Unified Information-Theoretic Objective](https://icml.cc/virtual/2026/poster/66558) | [KV 缓存与精度分配](venues-2026.md#paper-66558) |
+| ICML | [Rethinking KV Cache Eviction via a Unified Information-Theoretic Objective](https://icml.cc/virtual/2026/poster/66558)<br>[arXiv 首版 2026-04](https://arxiv.org/abs/2604.25975) | [KV 缓存与精度分配](venues-2026.md#paper-66558) |
 | NeurIPS | [KV Cache Compression via Attention Output Distortion Minimization](https://neurips.cc/virtual/2026/poster/153808) | [KV 缓存与精度分配](venues-2026.md#paper-153808) |
-| ICLR | [KV Cache Transform Coding for Compact Storage in LLM Inference](https://iclr.cc/virtual/2026/poster/10008708) | [KV 缓存与精度分配](venues-2026.md#paper-10008708) |
-| ICML | [Preconditioned DeltaNet: Curvature-aware Sequence Modeling for Linear Recurrences](https://icml.cc/virtual/2026/poster/63733) | [线性注意力的记忆容量与写入规则](venues-2026.md#paper-63733) |
-| ICML | [Kalman Linear Attention: Parallel Bayesian Filtering For Efficient Language Modeling and State Tracking](https://icml.cc/virtual/2026/poster/65832) | [线性注意力的记忆容量与写入规则](venues-2026.md#paper-65832) |
-| NeurIPS | [Exact Flow Linear Attention: Exact Solution from Continuous-Time Dynamics](https://neurips.cc/virtual/2026/poster/154073) | [线性注意力的记忆容量与写入规则](venues-2026.md#paper-154073) |
-| ICLR | [Distilling to Hybrid Attention Models via KL-Guided Layer Selection](https://iclr.cc/virtual/2026/poster/10009449) | [混合架构怎样选择精读位置](venues-2026.md#paper-10009449) |
-| ICML | [Neural Attention Search Linear: Towards Adaptive Token-Level Hybrid Attention Models](https://icml.cc/virtual/2026/poster/62207) | [混合架构怎样选择精读位置](venues-2026.md#paper-62207) |
-| NeurIPS | [STILL: Selecting Tokens for Intra-Layer Hybrid Attention to Linearize LLMs](https://neurips.cc/virtual/2026/poster/149260) | [混合架构怎样选择精读位置](venues-2026.md#paper-149260) |
-| ACL | [Native Hybrid Attention for Efficient Sequence Modeling](https://aclanthology.org/2026.acl-long.176/) | [混合架构怎样选择精读位置](venues-2026.md#paper-acl176) |
-| ICLR | [Long-Context Generalization with Sparse Attention](https://iclr.cc/virtual/2026/poster/10009641) | [长度外推与证据定位](venues-2026.md#paper-10009641) |
-| ICML | [Softplus Attention with Re-weighting Boosts Length Extrapolation in Large Language Models](https://icml.cc/virtual/2026/poster/62833) | [长度外推与证据定位](venues-2026.md#paper-62833) |
+| ICLR | [KV Cache Transform Coding for Compact Storage in LLM Inference](https://iclr.cc/virtual/2026/poster/10008708)<br>[arXiv 首版 2025-11](https://arxiv.org/abs/2511.01815) | [KV 缓存与精度分配](venues-2026.md#paper-10008708) |
+| ICML | [Preconditioned DeltaNet: Curvature-aware Sequence Modeling for Linear Recurrences](https://icml.cc/virtual/2026/poster/63733)<br>[arXiv 首版 2026-04](https://arxiv.org/abs/2604.21100) | [线性注意力的记忆容量与写入规则](venues-2026.md#paper-63733) |
+| ICML | [Kalman Linear Attention: Parallel Bayesian Filtering For Efficient Language Modeling and State Tracking](https://icml.cc/virtual/2026/poster/65832)<br>[arXiv 首版 2026-02](https://arxiv.org/abs/2602.10743) | [线性注意力的记忆容量与写入规则](venues-2026.md#paper-65832) |
+| NeurIPS | [Exact Flow Linear Attention: Exact Solution from Continuous-Time Dynamics](https://neurips.cc/virtual/2026/poster/154073)<br>[arXiv 首版 2025-12](https://arxiv.org/abs/2512.12602) | [线性注意力的记忆容量与写入规则](venues-2026.md#paper-154073) |
+| ICLR | [Distilling to Hybrid Attention Models via KL-Guided Layer Selection](https://iclr.cc/virtual/2026/poster/10009449)<br>[arXiv 首版 2025-12](https://arxiv.org/abs/2512.20569) | [混合架构怎样选择精读位置](venues-2026.md#paper-10009449) |
+| ICML | [Neural Attention Search Linear: Towards Adaptive Token-Level Hybrid Attention Models](https://icml.cc/virtual/2026/poster/62207)<br>[arXiv 首版 2026-02](https://arxiv.org/abs/2602.03681) | [混合架构怎样选择精读位置](venues-2026.md#paper-62207) |
+| NeurIPS | [STILL: Selecting Tokens for Intra-Layer Hybrid Attention to Linearize LLMs](https://neurips.cc/virtual/2026/poster/149260)<br>[arXiv 首版 2026-02](https://arxiv.org/abs/2602.02180) | [混合架构怎样选择精读位置](venues-2026.md#paper-149260) |
+| ACL | [Native Hybrid Attention for Efficient Sequence Modeling](https://aclanthology.org/2026.acl-long.176/)<br>[arXiv 首版 2025-10](https://arxiv.org/abs/2510.07019) | [混合架构怎样选择精读位置](venues-2026.md#paper-acl176) |
+| ICLR | [Long-Context Generalization with Sparse Attention](https://iclr.cc/virtual/2026/poster/10009641)<br>[arXiv 首版 2025-06](https://arxiv.org/abs/2506.16640) | [长度外推与证据定位](venues-2026.md#paper-10009641) |
+| ICML | [Softplus Attention with Re-weighting Boosts Length Extrapolation in Large Language Models](https://icml.cc/virtual/2026/poster/62833)<br>[arXiv 首版 2025-01](https://arxiv.org/abs/2501.13428) | [长度外推与证据定位](venues-2026.md#paper-62833) |
 | NeurIPS | [Tree Rotary Positional Encoding for Extreme Length Extrapolation from Scratch](https://neurips.cc/virtual/2026/poster/155984) | [长度外推与证据定位](venues-2026.md#paper-155984) |
 | ACL | [Exploring Attention Attractors in Large Language Models](https://aclanthology.org/2026.acl-long.51/) | [注意力汇聚与门控](venues-2026.md#paper-acl51) |
-| NeurIPS | [Attention Sinks as Spectral Spikes: A Mechanism Analysis of Gated Attention](https://neurips.cc/virtual/2026/poster/153587) | [注意力汇聚与门控](venues-2026.md#paper-153587) |
+| NeurIPS | [Attention Sinks as Spectral Spikes: A Mechanism Analysis of Gated Attention](https://neurips.cc/virtual/2026/poster/153587)<br>[arXiv 首版 2026-11](https://arxiv.org/abs/2611.20403) | [注意力汇聚与门控](venues-2026.md#paper-153587) |
 | ICLR | [FlexLinearAttention: Compiling a Unified Abstraction into Scalable Kernels for Linear Attention](https://iclr.cc/virtual/2026/poster/10009893) | [算子实现与数值稳定性](venues-2026.md#paper-10009893) |
 | ICML | [TileSparse: Arithmetic-Intensity-Aware Sparse Attention for Compute-Bound LLM Decoding](https://icml.cc/virtual/2026/poster/61955) | [算子实现与数值稳定性](venues-2026.md#paper-61955) |
-| NeurIPS | [Fast and Stable Triangular Inversion for Delta-Rule Linear Transformers](https://neurips.cc/virtual/2026/poster/150772) | [算子实现与数值稳定性](venues-2026.md#paper-150772) |
-| ICLR | [Long-Context Attention Benchmark: From Kernel Efficiency to Distributed Context Parallelism](https://iclr.cc/virtual/2026/poster/10009074) | [算子实现与数值稳定性](venues-2026.md#paper-10009074) |
-| CVPR | [AdaCluster: Adaptive Query-Key Clustering for Sparse Attention in Video Generation](https://openaccess.thecvf.com/content/CVPR2026/html/Tan_AdaCluster_Adaptive_Query-Key_Clustering_for_Sparse_Attention_in_Video_Generation_CVPR_2026_paper.html) | [视频扩散的时空稀疏性](venues-2026.md#paper-cvpr) |
-| NeurIPS | [Bidirectional Sparse Attention for Faster Video Diffusion Training](https://neurips.cc/virtual/2026/poster/154292) | [视频扩散的时空稀疏性](venues-2026.md#paper-154292) |
+| NeurIPS | [Fast and Stable Triangular Inversion for Delta-Rule Linear Transformers](https://neurips.cc/virtual/2026/poster/150772)<br>[arXiv 首版 2026-05](https://arxiv.org/abs/2605.21325) | [算子实现与数值稳定性](venues-2026.md#paper-150772) |
+| ICLR | [Long-Context Attention Benchmark: From Kernel Efficiency to Distributed Context Parallelism](https://iclr.cc/virtual/2026/poster/10009074)<br>[arXiv 首版 2025-10](https://arxiv.org/abs/2510.17896) | [算子实现与数值稳定性](venues-2026.md#paper-10009074) |
+| CVPR | [AdaCluster: Adaptive Query-Key Clustering for Sparse Attention in Video Generation](https://openaccess.thecvf.com/content/CVPR2026/html/Tan_AdaCluster_Adaptive_Query-Key_Clustering_for_Sparse_Attention_in_Video_Generation_CVPR_2026_paper.html)<br>[arXiv 首版 2026-04](https://arxiv.org/abs/2604.18348) | [视频扩散的时空稀疏性](venues-2026.md#paper-cvpr) |
+| NeurIPS | [Bidirectional Sparse Attention for Faster Video Diffusion Training](https://neurips.cc/virtual/2026/poster/154292)<br>[arXiv 首版 2025-09](https://arxiv.org/abs/2509.01085) | [视频扩散的时空稀疏性](venues-2026.md#paper-154292) |
